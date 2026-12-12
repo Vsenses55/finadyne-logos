@@ -62,6 +62,7 @@
         <path id="N" d="M1169.7,568.5c0,7.8-5.2,10.9-11.5,10.9s-9-1.1-12.4-6.5l-32.5-51.3c-1.2-1.6-1.4-1.8-1.7-1.8-.6,0-1.6.5-1.6,2.2v56.5h-14v-67.4c0-6.6,4.4-10.5,11.7-10.5s10.1,2.7,12.2,6.1l32.7,51.6c.6.7.8,1.8,1.8,1.8s1.2-1.3,1.2-1.8v-56.8h14.1V568.5Z"></path>
         <path id="E" d="M1241.9,578.5h-50.5c-6.6,0-11.2-2.7-11.2-11.5v-53.9c0-8.9,4.6-11.6,11.2-11.6h50.1v11.6h-41.3c-4.4,0-5.5,1-5.5,5.5v14.8h45.7v11.6h-45.7v16.5c0,4.4,1.1,5.5,5.5,5.5h41.7V578.5Z"></path>
       </g></g>
+      <g id="drops" fill="#2a438c"></g>
       <g id="rig">
       <g id="mark">
         <g id="bars" mask="url(#rev)">
@@ -163,7 +164,7 @@
   });
 
   // Per bar end: ext/tr are the stretch and swell after the dot lets go; tk = the end is riding on the dot; nk = neck alive.
-  var S = { u: 0, fy: -70, lag: 0, mx: 0, dop: 1, L0: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0, L6: 0, L7: 0, ih: 0, it: 0, oh: 0, ot: 0, fl: 0, ft: 0, sc: 1, st: 1, sink: 0, isx: 1, isy: 1, pop: 0, unmask: 0, brk: 0, bsc: 0.6, msc: 1,
+  var S = { u: 0, fy: -130, lag: 0, mx: 0, dop: 1, L0: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0, L6: 0, L7: 0, ih: 0, it: 0, oh: 0, ot: 0, fl: 0, ft: 0, sc: 1, st: 1, sink: 0, isx: 1, isy: 1, pop: 0, unmask: 0, brk: 0, bsc: 0.6, msc: 1,
             e0: 0, r0: R, k0: 0, n0: 0, e1: 0, r1: R, k1: 0, n1: 0, e2: 0, r2: R, k2: 0, n2: 0 };
   var EXT = 20, SWELL = 2.6;
   caps.forEach(function (c, i) { c.ext = EXT; c.swell = SWELL; });
@@ -242,22 +243,41 @@
     el.setAttribute("mask", "url(#pen" + id + ")");
     return { el: el, strokes: strokes, x: bb.x + bb.width / 2 + 70 };
   });
-  function render() {
-    // Splash: each dash draws out from its inner end (head), then its tail catches up and it is gone.
-    // It is driven by the dot itself: the further the dot has lifted, the further the splash has spread,
-    // so the splash speeds up with the take-off. Each dash starts under the dot's edge and flies out to its place.
-    var lift = S.u, ss = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-    var sp = [[ss((lift - 6) / 16), ss((lift - 14) / 46)], [ss((lift - 6) / 16), ss((lift - 14) / 46)],
-              [ss((lift - 10) / 18), ss((lift - 20) / 50)], [ss((lift - 10) / 18), ss((lift - 20) / 50)]];
-    sp.forEach(function (ht, k) {
-      var a = ht[1], b = Math.max(ht[0], a), on = b - a > 0.02;
-      splPaths[k].style.display = on ? "" : "none";
-      if (!on) return;
-      splLines[k].setAttribute("stroke-dasharray", (b - a).toFixed(3) + " 3");
-      splLines[k].setAttribute("stroke-dashoffset", (-a).toFixed(3));
-      var f = 1 - ht[0], d = splFrom[k];
-      splPaths[k].setAttribute("transform", "translate(" + (d[0] * f).toFixed(2) + " " + (d[1] * f).toFixed(2) + ")");
+  // Droplets, after the cup-lid splash reference: each side throws a teardrop (round head, tail pointing
+  // back) that flies out and curves down under gravity, its tail breaking into a chain of beads.
+  var dropsG = $("drops"), GD = 900, LIFE = 0.36;
+  var DROPS = [];
+  [-1, 1].forEach(function (side) {
+    var k = side < 0 ? 0.88 : 1;  // the left side a touch smaller and slower, like the reference
+    DROPS.push({ side: side, r: 3.4 * k, vx: 250 * k, vy: -85, delay: 0, tail: true });
+    DROPS.push({ side: side, r: 1.9 * k, vx: 175 * k, vy: -60, delay: 0.035 });
+    DROPS.push({ side: side, r: 1.3 * k, vx: 125 * k, vy: -45, delay: 0.06 });
+  });
+  DROPS.forEach(function (d) { d.el = mk("path", {}, dropsG); });
+  function drawDrops(t0) {
+    DROPS.forEach(function (d) {
+      var t = t0 - d.delay, life = LIFE - d.delay * 0.5;
+      if (t <= 0 || t >= life) { d.el.style.display = "none"; return; }
+      d.el.style.display = "";
+      var x = 943.2 + d.side * (8 + d.vx * t), y = 699 + d.vy * t + 0.5 * GD * t * t;
+      var vx = d.side * d.vx, vy = d.vy + GD * t, sp = Math.hypot(vx, vy), ux = vx / sp, uy = vy / sp;
+      var f = t / life, r = d.r * (f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45);
+      // Tail: long while it is fresh and fast, shrinking as it breaks into the beads behind it.
+      var tl_ = d.tail ? Math.max(0, (1 - f / 0.5)) * r * 3.2 + r * 0.6 : r * 0.35;
+      var nx = -uy, ny = ux, pts = [];
+      for (var i = 0; i <= 8; i++) {
+        var a = -Math.PI / 2 + Math.PI * i / 8, c = Math.cos(a), sn = Math.sin(a);
+        pts.push([x + (ux * c + nx * sn) * r, y + (uy * c + ny * sn) * r]);
+      }
+      pts.push([x - ux * (r + tl_), y - uy * (r + tl_)]);
+      d.el.setAttribute("d", "M" + pts.map(function (q) { return q[0].toFixed(2) + "," + q[1].toFixed(2); }).join("L") + "Z");
     });
+  }
+
+  function render() {
+    // Splash: real droplets thrown out sideways from under the dot as it leaves the ground.
+    $("splash").style.display = "none";
+    drawDrops(tl.time() - tSplash);
 
     var t = tl.time(), p = dotPos(), deg = p.ang * 180 / Math.PI;
     if (p.world) p = { x: p.x - S.mx, y: p.y, ang: p.ang, air: true };
@@ -371,9 +391,9 @@
   // a shorter struggle, and the letters closer together.
   var SHORT = location.hash === "#short";
   var K = SHORT
-    ? { drop: 0.14, sq: 0.07, isxAt: 0.05, isxDur: 0.06, holdCut: 0.27, A: 7000, hopT: 0.2, run: 0.26, stub: 0.55,
+    ? { g: 7140, sq: 0.055, isxAt: 0.05, isxDur: 0.06, holdCut: 0.27, A: 7000, hopT: 0.2, run: 0.26, stub: 0.55,
         fall: 0.26, slide: 0.6, out: 0.3, lDur: 0.26, lGap: 0.45, spring: 0.75, bloop: 0.6 }
-    : { drop: 0.2, sq: 0.1, isxAt: 0.08, isxDur: 0.08, holdCut: 0.22, A: 3600, hopT: 0.3, run: 0.46, stub: 1,
+    : { g: 3500, sq: 0.075, isxAt: 0.08, isxDur: 0.08, holdCut: 0.22, A: 3600, hopT: 0.3, run: 0.46, stub: 1,
         fall: 0.4, slide: 0.95, out: 0.42, lDur: 0.42, lGap: 1, spring: 1, bloop: 1 };
 
   var tl = gsap.timeline({ paused: true, onUpdate: tick, onComplete: done });
@@ -493,14 +513,15 @@
     .to(S, { msc: 1, duration: 0.5 * K.bloop, ease: "elastic.out(1, 0.45)" }, tWord - 0.05 + 0.14 * K.bloop);
   // Drop-in: the dot starts a little above the ground and falls onto it under gravity (constant acceleration).
   // Its landing is the start of the squeeze; everything after is unchanged, just later by the fall.
-  var DROP = K.drop;  // same 70 px fall
+  var DROPH = 130, DROP = Math.sqrt(2 * DROPH / K.g);  // falls 130 px under the cut's gravity
   // Hold: the squash is now done at 0.1 s, so pull the launch and everything after it in by 0.19 s,
   // leaving a short loaded hold (~0.1 s) instead of ~0.29 s.
   var HOLDCUT = K.holdCut;  // full: ~0.07 s loaded hold (was ~0.1 s)
   tl.shiftChildren(-HOLDCUT, true, 0.385);
   tl.shiftChildren(DROP, true);
-  tl.set(S, { fy: -70 }, 0);
+  tl.set(S, { fy: -DROPH }, 0);
   tl.to(S, { fy: 0, duration: DROP, ease: "power1.in" }, 0);
+  var tSplash = (0.39 - HOLDCUT + DROP) + Math.sqrt(2 * 6 / K.A);
   var tEnd = tl.duration();
 
   // Physics layer, precomputed so scrubbing stays exact: the dot's shape is a damped spring chasing
@@ -535,7 +556,6 @@
   })();
   function rigAt(t) { var i = Math.max(0, Math.min(NX - 1, Math.round(t * HZ))); return { ox: OX_[i], oy: OY_[i], rot: RT_[i] }; }
   function phys(t) { var i = Math.max(0, Math.min(NX - 1, Math.round(t * HZ))); return { x: PX_[i], s: PS_[i] }; }
-
 
   // ---- Player: plays once on load; click the logo or Replay to play again. ----
   function tick() { render(); }
