@@ -15,7 +15,7 @@
     padding-inline: 16px; box-sizing: border-box;
   }
   /* 800 SVG units across = 800 px, so the mark draws at its intended 140 px; it scales down on small screens. */
-  #svg { display: block; width: min(800px, 100%); height: auto; cursor: pointer; }
+  #svg { display: block; width: min(800px, 100%); height: auto; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
   #replay {
     position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     font: inherit; color: var(--ink); background: transparent;
@@ -24,7 +24,7 @@
   }
   #replay.show { opacity: 1; }
   #replay:hover { border-color: var(--ink); }
-  #replay:focus-visible, #svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  #replay:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 </style>
 </head>
 <body>
@@ -544,8 +544,6 @@
   function play() { replayBtn.classList.remove("show"); tl.restart(); }
   replayBtn.addEventListener("click", play);
   svg.addEventListener("click", play);
-  svg.setAttribute("tabindex", "0");
-  svg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); play(); } });
 
   // People who ask for reduced motion get the finished logo, no animation.
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
