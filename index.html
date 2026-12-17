@@ -391,9 +391,9 @@
   // a shorter struggle, and the letters closer together.
   var SHORT = location.hash === "#short";
   var K = SHORT
-    ? { g: 7140, sq: 0.055, isxAt: 0.05, isxDur: 0.06, holdCut: 0.27, A: 7000, hopT: 0.2, run: 0.26, stub: 0.55,
+    ? { g: 7140, sq: 0.055, isxAt: 0.025, isxDur: 0.045, holdCut: 0.305, A: 7000, hopT: 0.2, run: 0.26, stub: 0.55,
         fall: 0.26, slide: 0.6, out: 0.3, lDur: 0.26, lGap: 0.45, spring: 0.75, bloop: 0.6 }
-    : { g: 3500, sq: 0.075, isxAt: 0.08, isxDur: 0.08, holdCut: 0.22, A: 3600, hopT: 0.3, run: 0.46, stub: 1,
+    : { g: 3500, sq: 0.075, isxAt: 0.04, isxDur: 0.06, holdCut: 0.275, A: 3600, hopT: 0.3, run: 0.46, stub: 1,
         fall: 0.4, slide: 0.95, out: 0.42, lDur: 0.42, lGap: 1, spring: 1, bloop: 1 };
 
   var tl = gsap.timeline({ paused: true, onUpdate: tick, onComplete: done });
@@ -516,7 +516,7 @@
   var DROPH = 130, DROP = Math.sqrt(2 * DROPH / K.g);  // falls 130 px under the cut's gravity
   // Hold: the squash is now done at 0.1 s, so pull the launch and everything after it in by 0.19 s,
   // leaving a short loaded hold (~0.1 s) instead of ~0.29 s.
-  var HOLDCUT = K.holdCut;  // full: ~0.07 s loaded hold (was ~0.1 s)
+  var HOLDCUT = K.holdCut;  // loaded hold once flat: full ~0.04 s, short ~0.03 s
   tl.shiftChildren(-HOLDCUT, true, 0.385);
   tl.shiftChildren(DROP, true);
   tl.set(S, { fy: -DROPH }, 0);
