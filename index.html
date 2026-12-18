@@ -609,8 +609,8 @@ function render(t){
 
 
   const svg=document.getElementById('logo2');
-  // mark is 88 units tall: 140 px, shrinking on narrow screens so the 723-unit lockup fits
-  const fit=()=>{const W=svg.clientWidth||1,H=svg.clientHeight||1,k=Math.min(140/88,W*.86/723),w=W/k,h=H/k;
+  // same lockup width as option 1 (704 units at 140/138.9 px per unit), shrinking on narrow screens the same way
+  const fit=()=>{const W=svg.clientWidth||1,H=svg.clientHeight||1,k=Math.min(704*140/138.9,W*.86*704/735)/723,w=W/k,h=H/k;
     svg.setAttribute('viewBox',`${960-w/2} ${541-h/2} ${w} ${h}`)};
   new ResizeObserver(fit).observe(svg);fit();
   let t0=0,run=false;
