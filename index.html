@@ -17,7 +17,7 @@ body{font:14px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--ink)}
 </head>
 <body>
 <style>
-#deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:none}
 #deck::-webkit-scrollbar{display:none}
 .opt{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:grid;place-items:center;cursor:pointer}
 .logo{width:100%;height:100%;display:block}
@@ -652,7 +652,6 @@ addEventListener('keydown',e=>{
 });
 const start=opts.findIndex(o=>'#'+o.id===location.hash);
 if(start>0)opts[start].scrollIntoView();
-deck.focus({preventScroll:true});
 }
 </script>
 </body>
