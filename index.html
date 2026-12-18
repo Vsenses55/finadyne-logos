@@ -4,31 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finadyne</title>
-<meta name="description" content="Finadyne logo animation, built entirely in code (SVG + JavaScript).">
+<meta name="claude:search" content="Two code-driven logo animations for the Finadyne brand, each shown alone and centred on a full-screen background. Scroll, swipe or use the arrow keys to flip between option 1, where a bouncing dot builds the mark, and option 2, where the mark and letters draw on with springy trim paths. Built from live SVG and JavaScript, no video.">
 <style>
-  :root { --bg: #fbf7ef; --ink: #2a438c; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    background: var(--bg);
-    display: flex; align-items: center; justify-content: center;
-    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
-    padding-inline: 16px; box-sizing: border-box;
-  }
-  /* 800 SVG units across = 800 px, so the mark draws at its intended 140 px; it scales down on small screens. */
-  #svg { display: block; width: min(800px, 100%); height: auto; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
-  #replay {
-    position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    font: inherit; color: var(--ink); background: transparent;
-    border: 1px solid rgba(42, 67, 140, 0.25); border-radius: 999px;
-    padding: 8px 16px; min-height: 40px; cursor: pointer; opacity: 0; transition: opacity 0.4s;
-  }
-  #replay.show { opacity: 1; }
-  #replay:hover { border-color: var(--ink); }
-  #replay:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* Background colour for the whole page: change this one value. */
+:root{--bg:#fbf7ef;--ink:#1b1464;--muted:#8a88a3;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{font:14px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
 </head>
 <body>
-    <svg id="svg" viewBox="560 378 800 324" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Finadyne logo">
+<style>
+#deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.opt{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:grid;place-items:center;cursor:pointer}
+.logo{width:100%;height:100%;display:block}
+#logo2{overflow:visible}
+.cap{position:absolute;left:24px;bottom:22px;font-size:13px;color:var(--muted);pointer-events:none}
+</style>
+<main id="deck">
+  <section class="opt" id="option-1" aria-label="Option 1">
+    <svg id="svg" class="logo" viewBox="765 446 390 219.4" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Finadyne logo, option 1: a blue dot builds the mark, then the letters draw in">
       <defs>
         <linearGradient id="lg" x1="963.3" y1="572.4" x2="1006.7" y2="572.4" gradientTransform="translate(-2 3.3)" gradientUnits="userSpaceOnUse">
           <stop offset="0" stop-color="#64bf0a"></stop>
@@ -81,13 +79,7 @@
         <feGaussianBlur stdDeviation="2.6"></feGaussianBlur>
         <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -13"></feColorMatrix>
       </filter>
-      <g id="tip" filter="url(#goo)">
-        <clipPath id="tipClip"><circle id="tipClipC" r="40"></circle></clipPath>
-        <path id="tipBar" clip-path="url(#tipClip)"></path>
-        <g id="tipBody"><circle></circle><circle></circle><circle></circle><circle></circle><circle></circle><circle></circle><circle></circle><circle></circle><circle></circle></g>
-        <line id="tipN" stroke-linecap="round"></line>
-        <circle id="tipD"></circle>
-      </g>
+      <g id="tip"></g>
 
       <g id="splash" fill="#2a438c" transform="translate(943.2 701.5) scale(0.8) translate(-943.2 -701.5)">
         <path mask="url(#spm0)" d="M921.1,698c-5.1-1.3-10.2-3.3-14.2-6.7-.5-.4-.5-1-.1-1.4.3-.4.8-.5,1.3-.2,4.1,2.6,8.9,3.8,13.7,4.3C924.6,694.4,923.9,698.6,921.1,698H921.1Z"></path>
@@ -102,17 +94,45 @@
       </g>
       </g>
     </svg>
+
+    <p class="cap">Option 1 · Mark build</p>
+  </section>
+  <section class="opt" id="option-2" aria-label="Option 2">
+    <svg id="logo2" class="logo" viewBox="585 460 750 160" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Finadyne logo, option 2: the mark and letters draw on with springy trim paths">
+      <defs id="m2defs"></defs>
+      <g id="m2art"></g>
+      <g id="m2guides" style="display:none"></g>
+    </svg>
+    <p class="cap">Option 2 · Write-on</p>
+  </section>
+</main>
+
+<style>
+#nav{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
+#nav button{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+#nav button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.45;transition:transform .25s,opacity .25s}
+#nav button[aria-current=true]::before{opacity:1;background:var(--ink);transform:scale(1.25)}
+#nav button:focus-visible{outline:2px solid #12bfa4;outline-offset:-6px;border-radius:50%}
+#replay{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid rgba(27,20,100,.25);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#replay.show{opacity:1;pointer-events:auto}#replay:hover{border-color:var(--ink)}#replay:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+#hint{position:fixed;left:50%;bottom:22px;white-space:nowrap;transform:translateX(-50%);font-size:13px;color:var(--muted);transition:opacity .4s;pointer-events:none}
+@media (max-width:600px){#nav{top:auto;bottom:10px;right:10px;transform:none;flex-direction:row;gap:0}#hint{bottom:auto;top:20px}#replay{right:auto;left:50%;transform:translateX(-50%)}.cap{left:16px;bottom:22px}}
+</style>
+<nav id="nav" aria-label="Logo options">
+  <button data-i="0" aria-label="Option 1" aria-current="true"></button>
+  <button data-i="1" aria-label="Option 2" aria-current="false"></button>
+</nav>
+<p id="hint">Scroll to see option 2</p>
 <button id="replay" type="button">Replay</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
-(function () {
-  var FPS = 30, N = 900, R = 9.6;
+// ===== Option 1: Mark build (from the Finadyne Mark Build artifact, build 34, full cut) =====
+const Motion1 = (function () {
+  var N = 900, R = 9.6;
   var $ = function (id) { return document.getElementById(id); };
   var svg = $("svg"), guide = $("guide"), dot = $("dot"), bars = $("bars"), revLine = $("revLine");
-  var brkLine = $("brkLine"), bracket = $("Green_Bottom"), bracketWrap = $("bracketWrap"), mark = $("mark");
-  var tip = $("tip"), tipBody = $("tipBody"), tipN = $("tipN"), tipD = $("tipD");
-  var bodyDots = tipBody.querySelectorAll("circle");
+  var brkLine = $("brkLine"), bracket = $("Green_Bottom"), bracketWrap = $("bracketWrap");
   function setLine(el, a, b, w) {
     el.setAttribute("x1", a[0].toFixed(2)); el.setAttribute("y1", a[1].toFixed(2));
     el.setAttribute("x2", b[0].toFixed(2)); el.setAttribute("y2", b[1].toFixed(2));
@@ -137,20 +157,17 @@
     return best / N * L;
   }
 
-  // The three bar ends the dot escapes from.
   var caps = [
-    { u: nearest(1002.35, 528.05), fill: "#2a438c", bar: "Blue_Bottom" },  // Blue_Bottom, right end
-    { u: nearest(918.05, 520.15), fill: "#2a438c", bar: "Blue_Top" },      // Blue_Top, left end
-    { u: nearest(971.55, 480.05), fill: "url(#lg1)", bar: "Green_Top" }    // Green_Top, right end
+    { u: nearest(1002.35, 528.05), fill: "#2a438c", bar: "Blue_Bottom" },
+    { u: nearest(918.05, 520.15), fill: "#2a438c", bar: "Blue_Top" },
+    { u: nearest(971.55, 480.05), fill: "url(#lg1)", bar: "Green_Top" }
   ];
-  // Where the dot dives into a bar: the stem corner, Blue_Top's right end, Green_Top's left end.
   var uCorner = nearest(923, 547.85), uInTop = nearest(1002.65, 499.1), uInGreen = nearest(918.3, 493.3);
   caps.forEach(function (c) { var p = at(c.u); c.p = [p.x, p.y]; c.dir = [Math.cos(p.ang), Math.sin(p.ang)]; });
 
-  // One soft "skin" layer per bar end, so a bar can still be wobbling home while the dot works on the next one.
   var NS = "http://www.w3.org/2000/svg";
   function mk(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-  var tipLayer = $("tip"); tipLayer.innerHTML = ""; tipLayer.removeAttribute("filter");
+  var tipLayer = $("tip");
   var defs = svg.querySelector("defs");
   caps.forEach(function (c, i) {
     var clip = mk("clipPath", { id: "tipClip" + i }, defs);
@@ -163,23 +180,19 @@
     c.dEl = mk("circle", {}, c.g);
   });
 
-  // Per bar end: ext/tr are the stretch and swell after the dot lets go; tk = the end is riding on the dot; nk = neck alive.
-  var S = { u: 0, fy: -130, lag: 0, mx: 0, dop: 1, L0: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0, L6: 0, L7: 0, ih: 0, it: 0, oh: 0, ot: 0, fl: 0, ft: 0, sc: 1, st: 1, sink: 0, isx: 1, isy: 1, pop: 0, unmask: 0, brk: 0, bsc: 0.6, msc: 1,
+  var S = { u: 0, fy: -130, lag: 0, mx: 0, dop: 1, L0: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0, L6: 0, L7: 0, fl: 0, ft: 0, sc: 1, st: 1, isx: 1, isy: 1, pop: 0, unmask: 0, brk: 0, bsc: 0.6, msc: 1,
             e0: 0, r0: R, k0: 0, n0: 0, e1: 0, r1: R, k1: 0, n1: 0, e2: 0, r2: R, k2: 0, n2: 0 };
   var EXT = 20, SWELL = 2.6;
-  caps.forEach(function (c, i) { c.ext = EXT; c.swell = SWELL; });
+  caps.forEach(function (c) { c.ext = EXT; c.swell = SWELL; });
   var burst = $("burst"), ring = $("ring"), specks = burst.querySelectorAll(".sp");
   var uCornerReveal = uCorner;
 
   function mixHex(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function toHex(c) { return "#" + c.map(function (v) { var h = Math.round(v).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
 
-  // Flights: real thrown arcs under gravity. fl = which flight (0 = on the path), ft = seconds since release.
   var G = 2600, flights = [];
-  // A flight from P0 to P1 in T seconds that peaks h above the higher end (picks its own gravity).
   function arc(P0, P1, T, h, world) {
     var top = Math.min(P0[1], P1[1]) - h, g, vy;
-    // solve for g so the apex sits at "top": vy^2 = 2 g (y0 - top), y1 = y0 + vy T + g T^2 / 2
     var a = Math.sqrt(P0[1] - top), b = Math.sqrt(P1[1] - top);
     g = Math.pow((a + b) / T, 2) * 2; vy = -Math.sqrt(2 * g * (P0[1] - top));
     return { x0: P0[0], y0: P0[1], vx: (P1[0] - P0[0]) / T, vy: vy, G: g, T: T, world: world };
@@ -191,50 +204,35 @@
     return { x: F.x0 + F.vx * t, y: F.y0 + F.vy * t + 0.5 * g * t * t, ang: Math.atan2(vy, vx), air: true, world: !!F.world };
   }
 
-  var splLines = document.querySelectorAll(".spl"), splPaths = document.querySelectorAll("#splash path");
-  // How far each dash starts inward from its final spot: its inner end begins at the edge of the dot's base.
-  var splFrom = [[13.6, 2.8], [-12.9, 3.4], [31.7, 11.8], [-32.3, 12.2]];
-  // Pen strokes for each letter, all drawn upward from the baseline; arms and bars draw out to the right after.
-  // N: one continuous pen line: up the left stem, over the top-left corner, down the diagonal,
-  // round the bottom-right and up the right stem.
   function nStrokes(dx) {
     var X = function (x) { return (x + dx).toFixed(2); };
     return [["M" + X(781.45) + ",579 L" + X(781.45) + ",509 C" + X(781.45) + ",501 " + X(787.5) + ",501 " + X(790.6) + ",507" +
              " L" + X(831.75) + ",572 C" + X(834.5) + ",577 " + X(841.05) + ",577 " + X(841.05) + ",569 L" + X(841.05) + ",500", 18, 0, 1]];
   }
   var STROKES = {
-    // Square corners on the guide line (miter joins), so the leading edge stays flat as it turns a corner.
     F: [["M685.35,579 L685.35,507.3 L740,507.3", 16, 0, 0.75, { join: "miter" }],
         ["M690,539.6 L727.5,539.6", 13.5, 0.45, 1]],
     I: [["M755.95,579 L755.95,500.5", 16.5, 0, 1]],
     N1: nStrokes(0),
-    // A: one pen line up the left leg, over the apex and down the right leg; the crossbar draws
-    // left to right while the right leg comes down.
-    // Each stroke only reveals its own part: the legs never show the crossbar, the crossbar only fills between the legs.
     A: [["M861,579 L889.7,510 C892,504.5 898,504.5 900.3,510 L929,579", 18, 0, 0.85,
          { clip: "M840,490 H950 V590 H840 Z M880.5,547.7 L909.3,547.7 L913.9,560 L875.5,560 Z" }],
         ["M871,553.9 L918,553.9", 13, 0.5, 1, { clip: "M880.2,547.5 L909.6,547.5 L914.2,560.2 L875.2,560.2 Z" }]],
-    // D: two fronts leave the bottom-left corner together at the same speed, one up the stem and round,
-    // one along the bottom and up the curve, and meet halfway round the letter.
     D: [["M949.15,581 L949.15,507.3 L980,507.3 C1000,507.3 1005.8,520 1005.8,540 C1005.8,560 1000,572.7 980,572.7 L941,572.7", 17, 0, 1, { join: "miter", max: 0.52 }],
         ["M941,572.7 L980,572.7 C1000,572.7 1005.8,560 1005.8,540 C1005.8,520 1000,507.3 980,507.3 L949.15,507.3 L949.15,581", 17, 0, 1, { join: "miter", max: 0.52 }]],
-    // Y: one straight, level edge rising from the baseline.
     Y: [["M1051.05,579 L1051.05,500.5", 86, 0, 1]],
     N: nStrokes(321.6),
-    // E: one pen line from the right end of the bottom bar, left along it, round the corner, up the stem,
-    // round the top corner and out along the top bar; the middle arm draws out once the stem passes it.
     E: [["M1242.5,572.75 L1187.45,572.75 L1187.45,507.3 L1242.5,507.3", 16, 0, 0.85,
          { join: "miter", clip: "M1170,490 H1260 V590 H1170 Z M1194.9,533.2 H1250 V545.2 H1194.9 Z" }],
         ["M1194.5,539.2 L1241,539.2", 13, 0.42, 1, { clip: "M1194.5,533 H1250 V545.4 H1194.5 Z" }]]
   };
   var letters = ["F", "I", "N1", "A", "D", "Y", "N", "E"].map(function (id) {
     var el = $(id), bb = el.getBBox();
-    var m = mk("mask", { id: "pen" + id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1920, height: 1080 }, svg.querySelector("defs"));
+    var m = mk("mask", { id: "pen" + id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1920, height: 1080 }, defs);
     var strokes = STROKES[id].map(function (st, si) {
       var op = st[4] || {};
       var pe = mk("path", { d: st[0], fill: "none", stroke: "#fff", "stroke-width": st[1], "stroke-linecap": "butt", "stroke-linejoin": op.join || "round", "stroke-miterlimit": 4, pathLength: 1 }, m);
       if (op.clip) {
-        var cp = mk("clipPath", { id: "pc" + id + si }, svg.querySelector("defs"));
+        var cp = mk("clipPath", { id: "pc" + id + si }, defs);
         mk("path", { d: op.clip, "clip-rule": "evenodd" }, cp);
         pe.setAttribute("clip-path", "url(#pc" + id + si + ")");
       }
@@ -243,12 +241,10 @@
     el.setAttribute("mask", "url(#pen" + id + ")");
     return { el: el, strokes: strokes, x: bb.x + bb.width / 2 + 70 };
   });
-  // Droplets, after the cup-lid splash reference: each side throws a teardrop (round head, tail pointing
-  // back) that flies out and curves down under gravity, its tail breaking into a chain of beads.
   var dropsG = $("drops"), GD = 900, LIFE = 0.36;
   var DROPS = [];
   [-1, 1].forEach(function (side) {
-    var k = side < 0 ? 0.88 : 1;  // the left side a touch smaller and slower, like the reference
+    var k = side < 0 ? 0.88 : 1;
     DROPS.push({ side: side, r: 3.4 * k, vx: 250 * k, vy: -85, delay: 0, tail: true });
     DROPS.push({ side: side, r: 1.9 * k, vx: 175 * k, vy: -60, delay: 0.035 });
     DROPS.push({ side: side, r: 1.3 * k, vx: 125 * k, vy: -45, delay: 0.06 });
@@ -262,7 +258,6 @@
       var x = 943.2 + d.side * (8 + d.vx * t), y = 699 + d.vy * t + 0.5 * GD * t * t;
       var vx = d.side * d.vx, vy = d.vy + GD * t, sp = Math.hypot(vx, vy), ux = vx / sp, uy = vy / sp;
       var f = t / life, r = d.r * (f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45);
-      // Tail: long while it is fresh and fast, shrinking as it breaks into the beads behind it.
       var tl_ = d.tail ? Math.max(0, (1 - f / 0.5)) * r * 3.2 + r * 0.6 : r * 0.35;
       var nx = -uy, ny = ux, pts = [];
       for (var i = 0; i <= 8; i++) {
@@ -275,29 +270,23 @@
   }
 
   function render() {
-    // Splash: real droplets thrown out sideways from under the dot as it leaves the ground.
     $("splash").style.display = "none";
     drawDrops(tl.time() - tSplash);
 
     var t = tl.time(), p = dotPos(), deg = p.ang * 180 / Math.PI;
     if (p.world) p = { x: p.x - S.mx, y: p.y, ang: p.ang, air: true };
     var ph = phys(t);
-    // Sink: the dot presses itself down into the ground while it gathers.
-    // Intro squash is in screen space, pinned to the dot's bottom edge (the ground), like the reference.
     dot.setAttribute("transform", "translate(" + p.x.toFixed(2) + " " + (p.y + R).toFixed(2) + ") scale(" + S.isx.toFixed(3) + " " + S.isy.toFixed(3) +
       ") translate(0 " + (-R) + ") rotate(" + deg.toFixed(1) + ") scale(" +
       (ph.s * ph.x).toFixed(3) + " " + (ph.s / Math.sqrt(ph.x)).toFixed(3) + ")");
     dot.style.visibility = ph.s <= 0.002 ? "hidden" : "visible";
-    // Colour: navy on the blue bars; across the loop from the top blue bar to the green bar it turns green,
-    // and on the green bar it takes the bar's own gradient colour wherever it is.
     var gx = Math.max(0, Math.min(1, (p.x - 913.9) / 72.4));
     var green = mixHex([0x64, 0xbf, 0x0a], [0x03, 0xa6, 0x4a], gx);
-    var g0 = caps[1].u;  // starts turning as it leaves the top blue bar
+    var g0 = caps[1].u;
     var gk = S.u <= g0 ? 0 : S.u >= uInGreen ? 1 : (S.u - g0) / (uInGreen - g0);
     gk = gk * gk * (3 - 2 * gk);
     dot.setAttribute("fill", toHex(mixHex([0x2a, 0x43, 0x8c], green, gk)));
 
-    // Bloop: the freed dot pops like a bubble, a ring and a few droplets.
     if (S.pop > 0.001 && S.pop < 0.999) {
       burst.style.display = "";
       var q = S.pop, qo = 1 - Math.pow(1 - q, 3);
@@ -312,11 +301,9 @@
       }
     } else burst.style.display = "none";
 
-    // Reveal: behind the dot, plus a round front equal to the bar's own end.
     var um = Math.max(0, Math.min(L, S.u - S.lag));
     revLine.setAttribute("stroke-dashoffset", (PL - um * (PL / L)).toFixed(2));
-    var rh = $("revHead"); rh.setAttribute("cx", p.x.toFixed(2)); rh.setAttribute("cy", p.y.toFixed(2)); rh.setAttribute("r", ph.s > 0.02 && S.lag < 0.5 && !(S.fl > 0) ? R : 0);  // nothing is drawn while it is in the air
-    // The outer corner of the bottom bar sits wider than the path: it grows in just behind the dot instead of popping in later.
+    var rh = $("revHead"); rh.setAttribute("cx", p.x.toFixed(2)); rh.setAttribute("cy", p.y.toFixed(2)); rh.setAttribute("r", ph.s > 0.02 && S.lag < 0.5 && !(S.fl > 0) ? R : 0);
     $("revCorner").setAttribute("r", Math.max(0, Math.min(17, (S.u - uCornerReveal) * 0.9)).toFixed(2));
     bars.removeAttribute("mask");
     caps.forEach(function (c) {
@@ -324,7 +311,6 @@
       if (S.u >= c.u - 0.5 || S.unmask > 0.5) el.removeAttribute("mask"); else el.setAttribute("mask", "url(#rev)");
     });
 
-    // Bar ends: ride out on the dot, swell, neck down, snap, wobble home.
     caps.forEach(function (c, i) {
       var e, tr;
       if (S["k" + i] > 0.5) { var d = Math.max(0, Math.min(c.ext, S.u - c.u)); e = d; tr = R + c.swell * (d / c.ext); }
@@ -351,22 +337,18 @@
     bracket.style.visibility = S.brk <= 0.001 ? "hidden" : "visible";
     if (S.brk >= 1) bracket.removeAttribute("mask"); else bracket.setAttribute("mask", "url(#brk)");
     bracketWrap.setAttribute("transform", "translate(972.65 567.9) scale(" + S.bsc.toFixed(3) + ") translate(-972.65 -567.9)");
-    // The whole mark sits on a vertical spring the dot loads and releases.
     var rg = rigAt(t);
-    // Squash and stretch from the foot of the stem, so the mark compresses onto its base and springs up off it.
     var sy = rg.rot, sx = 1 / Math.sqrt(sy);
     var cx = (960 - S.mx).toFixed(2);
     $("rig").setAttribute("transform", "translate(" + S.mx.toFixed(2) + " " + rg.oy.toFixed(3) + ") translate(957 610) scale(" + sx.toFixed(4) + " " + sy.toFixed(4) +
       ") translate(-957 -610) translate(" + cx + " 540) scale(" + S.msc.toFixed(4) + ") translate(-" + cx + " -540)");
     $("word").setAttribute("transform", "translate(960 540) scale(" + S.msc.toFixed(4) + ") translate(-960 -540) translate(" + (300 + S.mx).toFixed(2) + " 0)");
     dot.style.opacity = S.dop.toFixed(3);
-    // Letters spring up out of the baseline when the dot touches them.
-    // Each letter is drawn stroke by stroke, like a trim path, everything growing up from the baseline.
     letters.forEach(function (Lt, k) {
       var v = S["L" + k];
       if (v < 0.005) { Lt.el.style.display = "none"; return; }
       Lt.el.style.display = "";
-      if (v >= 0.999) { Lt.el.removeAttribute("mask"); return; }  // finished: the exact artwork, no mask
+      if (v >= 0.999) { Lt.el.removeAttribute("mask"); return; }
       Lt.el.setAttribute("mask", "url(#pen" + Lt.el.id + ")");
       Lt.strokes.forEach(function (st) {
         var q = Math.max(0, Math.min(1, (v - st.s) / (st.e - st.s))) * st.max;
@@ -375,7 +357,6 @@
     });
   }
 
-  // Orlando's speed graph: quick ramp to a peak at ~17% of the move, long tail easing to rest.
   var revealEase = (function () {
     var tp = 0.17, n = 1.55, M = 400, acc = [0], sum = 0;
     function v(t) { return t < tp ? Math.sin(Math.PI / 2 * t / tp) : Math.pow(1 - (t - tp) / (1 - tp), n); }
@@ -387,36 +368,13 @@
     };
   })();
 
-  // Two cuts. Short keeps every beat but tightens each: faster fall and launch, quicker hop and run,
-  // a shorter struggle, and the letters closer together.
-  var SHORT = location.hash === "#short";
-  var K = SHORT
-    ? { g: 7140, sq: 0.055, isxAt: 0.025, isxDur: 0.045, holdCut: 0.305, A: 7000, hopT: 0.2, run: 0.26, stub: 0.55,
-        fall: 0.26, slide: 0.6, out: 0.3, lDur: 0.26, lGap: 0.45, spring: 0.75, bloop: 0.6 }
-    : { g: 3500, sq: 0.075, isxAt: 0.04, isxDur: 0.06, holdCut: 0.275, A: 3600, hopT: 0.3, run: 0.46, stub: 1,
-        fall: 0.4, slide: 0.95, out: 0.42, lDur: 0.42, lGap: 1, spring: 1, bloop: 1 };
+  // Full cut
+  var K = { g: 3500, sq: 0.075, isxAt: 0.04, isxDur: 0.06, holdCut: 0.275, A: 3600, hopT: 0.3, run: 0.46, stub: 1,
+            fall: 0.4, slide: 0.95, out: 0.42, lDur: 0.42, lGap: 1, spring: 1, bloop: 1 };
 
-  var tl = gsap.timeline({ paused: true, onUpdate: tick, onComplete: done });
+  var tl = gsap.timeline({ paused: true, onUpdate: function () { render(); }, onComplete: function () { document.dispatchEvent(new CustomEvent('fd-done', { detail: 0 })); } });
   function set(t, vals) { tl.set(S, vals, t); }
 
-  // A move: the dot leaves on Orlando's curve and its momentum carries it into the next bar end,
-  // which rides out with it and slows it to a stop. Then a short tug, and the snap.
-  function move(t, i, dur, tug, travel) {
-    var c = caps[i], X = c.ext;
-    set(t, (function () { var o = {}; o["k" + i] = 1; o["n" + i] = 1; return o; })());
-    if (travel) dur = travel(t, c.u + X); else tl.to(S, { u: c.u + X, duration: dur, ease: revealEase }, t);
-    var ta = t + dur, o1 = {}, o2 = { duration: tug, ease: "sine.inOut" }, o3 = { duration: 0.65, ease: "elastic.out(1.1, 0.33)" }, o4 = { duration: 0.6, ease: "elastic.out(1.1, 0.38)" }, o5 = {};
-    o1["k" + i] = 0; o1["e" + i] = X; o1["r" + i] = R + c.swell;
-    set(ta, o1);
-    o2.u = c.u + X + (i === 2 ? 14 : 10); o2["e" + i] = X + (i === 2 ? 4 : 3); o2["r" + i] = R + c.swell * 0.6;
-    tl.to(S, o2, ta);
-    o3["e" + i] = 0; tl.to(S, o3, ta + tug);
-    o4["r" + i] = R; tl.to(S, o4, ta + tug);
-    o5["n" + i] = 0; set(ta + tug + 0.15, o5);
-    return ta + tug;
-  }
-
-  // The green bar doesn't want to let go: the dot pulls, the bar hauls it back, it pulls harder, then breaks free.
   function moveStubborn(t, i, dur) {
     var c = caps[i], X = c.ext, k = {}, ta = t + dur;
     k["k" + i] = 1; k["n" + i] = 1; set(t, k);
@@ -434,35 +392,22 @@
     return ts;
   }
 
-  // 01 Squeeze, timed off the reference: it flattens fast into the ground (most of it in the first 0.13 s),
-  // keeps sinking a little flatter, and holds there loaded.
-  // Faster squash: it now starts at the speed the dot hits the ground (about 700 px/s) instead of a third of it,
-  // so the impact reads as one continuous motion, then it holds flat, loaded, until the launch.
   tl.to(S, { isy: 0.13, duration: K.sq, ease: "power3.out" }, 0)
     .to(S, { isx: 0.82, duration: K.isxDur, ease: "sine.inOut" }, K.isxAt)
-  // 02 Spring up: it rounds back out over 0.2 s while it accelerates up the stem.
     .to(S, { isy: 1, duration: 0.22, ease: "sine.inOut" }, 0.39)
     .to(S, { isx: 1, duration: 0.12, ease: "sine.out" }, 0.39);
-  // Launch: accelerates all the way up the stem (ease-in), hits top speed at the corner,
-  // and that speed carries it along the bottom bar into its end. The two halves meet at the same speed.
   function launch(t, endU) {
-    // Constant acceleration up the stem (quadratic, as measured off the reference), then a quartic ease-out
-    // whose starting speed equals the top speed, so there is no hitch at the corner.
-    // Along the bar it only sheds some speed (from top speed down to ~60%), so it still hits the end hard.
     var A = K.A, d1 = uCorner, d2 = endU - uCorner, T1 = Math.sqrt(2 * d1 / A), vTop = 2 * d1 / T1, T2 = 1.25 * d2 / vTop;
     var coast = function (x) { return (x - 0.2 * x * x) / 0.8; };
     tl.to(S, { u: uCorner, duration: T1, ease: "power1.in" }, t)
       .to(S, { u: endU, duration: T2, ease: coast }, t + T1);
     return T1 + T2;
   }
-  // Bottom bar: no pop-out. It runs into the end, squashes down like it did at the start, and hops up
-  // to the step above, like climbing stairs.
   var tHit = 0.39 + launch(0.39, caps[0].u);
   tl.to(S, { isy: 0.55, isx: 1.18, duration: 0.05, ease: "power2.out" }, tHit)
     .to(S, { isy: 1, isx: 1, duration: 0.05, ease: "power2.in" }, tHit + 0.05);
   var tA = tHit + 0.06;
 
-  // Flight 1: a hop straight up in a real arc, hangs at the top, drops into the top blue bar's end.
   (function () {
     var P0 = at(caps[0].u), P1 = at(uInTop), T = K.hopT;
     flights[1] = { x0: P0.x, y0: P0.y, vx: (P1.x - P0.x) / T, vy: (P1.y - P0.y - 0.5 * G * T * T) / T, T: T };
@@ -470,18 +415,13 @@
   set(tA, { fl: 1, ft: 0 });
   tl.to(S, { ft: flights[1].T, duration: flights[1].T, ease: "none" }, tA);
   var tL = tA + flights[1].T;
-  // Landing: it hits the bar end and squashes (no escape here), then springs off along the bar,
-  // whips round the far end without stopping and glides down the green bar into its end.
   set(tL, { fl: 0, ft: 0, u: uInTop, lag: 12 });
-  // It lands from above, so it flattens vertically, pinned to where it hit, like the intro squash.
   tl.to(S, { isy: 0.58, isx: 1.18, duration: 0.05, ease: "power2.out" }, tL)
     .to(S, { isy: 1, isx: 1, duration: 0.14, ease: "elastic.out(1, 0.5)" }, tL + 0.05)
-    .to(S, { lag: 0, duration: 0.06, ease: "power1.out" }, tL + 0.06);  // the bar end only appears once the dot is round again
+    .to(S, { lag: 0, duration: 0.06, ease: "power1.out" }, tL + 0.06);
   var tC = moveStubborn(tL + 0.06, 2, K.run);
   set(tC - 0.36 * K.stub, { unmask: 1 });
 
-  // Escape 3: it tears free of the green bar and drops in one arc to an imaginary ground: the letters' baseline,
-  // right where the F will start.
   var tP = tC + 0.08;
   tl.to(S, { brk: 1, duration: 0.24, ease: "sine.out" }, tP)
     .to(S, { bsc: 1, duration: 0.6, ease: "elastic.out(1, 0.45)" }, tP);
@@ -490,17 +430,14 @@
   set(tC, { fl: flights.length - 1, ft: 0 });
   tl.to(S, { ft: K.fall, duration: K.fall, ease: "none" }, tC);
   var tG = tC + K.fall;
-  // Ground hit: a short squash. The lockup starts gliding left...
   tl.to(S, { isy: 0.6, isx: 1.15, duration: 0.04, ease: "power2.out" }, tG)
     .to(S, { isy: 1, isx: 1, duration: 0.08, ease: "power2.out" }, tG + 0.04)
     .to(S, { mx: -300, duration: K.slide, ease: "power3.inOut" }, tG);
-  // ...and the dot bounces once more, outward to the right, fading as it goes.
   flights.push(arc([hitX, GROUND], [hitX + 90, GROUND - 6], K.out, 30, true));
   set(tG + 0.03, { fl: flights.length - 1, ft: 0 });
   tl.to(S, { ft: K.out, duration: K.out, ease: "none" }, tG + 0.03)
     .to(S, { dop: 0, duration: K.out * 0.8, ease: "sine.in" }, tG + 0.06);
 
-  // Letters: the same pacing as the hops, each one wiping up from the baseline, starting as the dot rises.
   var tLand = tG + 0.05;
   for (var k = 0; k < letters.length; k++) {
     var o = { duration: K.lDur, ease: "power1.inOut" }; o["L" + k] = 1;
@@ -508,15 +445,10 @@
     if (k < letters.length - 1) tLand += (0.03 + 0.1 + Math.abs(letters[k + 1].x - letters[k].x) * 0.00055) * K.lGap;
   }
   var tWord = tLand + K.lDur;
-  // A small, calm bloop on the finished lockup.
   tl.to(S, { msc: 1.04, duration: 0.14 * K.bloop, ease: "power2.out" }, tWord - 0.05)
     .to(S, { msc: 1, duration: 0.5 * K.bloop, ease: "elastic.out(1, 0.45)" }, tWord - 0.05 + 0.14 * K.bloop);
-  // Drop-in: the dot starts a little above the ground and falls onto it under gravity (constant acceleration).
-  // Its landing is the start of the squeeze; everything after is unchanged, just later by the fall.
-  var DROPH = 130, DROP = Math.sqrt(2 * DROPH / K.g);  // falls 130 px under the cut's gravity
-  // Hold: the squash is now done at 0.1 s, so pull the launch and everything after it in by 0.19 s,
-  // leaving a short loaded hold (~0.1 s) instead of ~0.29 s.
-  var HOLDCUT = K.holdCut;  // loaded hold once flat: full ~0.04 s, short ~0.03 s
+  var DROPH = 130, DROP = Math.sqrt(2 * DROPH / K.g);
+  var HOLDCUT = K.holdCut;
   tl.shiftChildren(-HOLDCUT, true, 0.385);
   tl.shiftChildren(DROP, true);
   tl.set(S, { fy: -DROPH }, 0);
@@ -524,12 +456,8 @@
   var tSplash = (0.39 - HOLDCUT + DROP) + Math.sqrt(2 * 6 / K.A);
   var tEnd = tl.duration();
 
-  // Physics layer, precomputed so scrubbing stays exact: the dot's shape is a damped spring chasing
-  // a target set by its speed (stretch when fast, splat when it stops) and its size (wobble when it forms).
   var HZ = 240, NX = Math.ceil(tEnd * HZ) + 2, PX_ = new Float32Array(NX), PS_ = new Float32Array(NX);
   var OX_ = new Float32Array(NX), OY_ = new Float32Array(NX), RT_ = new Float32Array(NX);
-  // Stretches of path where the dot is inside a bar (touching the mark): stem + bottom bar, top blue, green.
-  var inBar = [[nearest(942.8, 604), caps[0].u], [uInTop, caps[1].u], [uInGreen, caps[2].u]];
   (function () {
     var x = 1, xv = 0, s = 1, sv = 0, prevD = at(0);
     var oy = 0, ovy = 0, r = 1, rv = 0, prevY = at(0).y, uStem = nearest(942.8, 604);
@@ -541,35 +469,191 @@
       var tx = S.st * (1 + (S.fl > 0 ? 0.38 : 0.12) * Math.tanh(v / 900));
       xv += (-wx * wx * (x - tx) - 2 * zx * wx * xv) * dt; x += xv * dt;
       sv += (-ws * ws * (s - S.sc) - 2 * zs * ws * sv) * dt; s += sv * dt;
-      // One big spring, caused by the dot's launch: as it shoots up the stem it drags the mark up with it
-      // (lift + stretch, growing with its speed). At the corner it turns away, the pull is gone,
-      // and the mark falls back through rest, squashes, and bounces to a stop.
       var P = at(S.u), vy = (P.y - prevY) / dt; prevY = P.y;
       var climbing = S.u > uStem && S.u < uCorner && vy < 0;
       var toy = climbing ? vy * 0.009 * K.spring : 0, tsq = climbing ? 1 - vy * 0.00013 * K.spring : 1;
       ovy += (-wo * wo * (oy - toy) - 2 * zo * wo * ovy) * dt; oy += ovy * dt;
       rv += (-wr * wr * (r - tsq) - 2 * zr * wr * rv) * dt; r += rv * dt;
       OX_[i] = 0; OY_[i] = oy; RT_[i] = r;
-      PX_[i] = Math.max(0.4, x); PS_[i] = i * dt < 0.6 ? Math.max(0, s) : S.sc;  // spring wobble only while the droplet forms
+      PX_[i] = Math.max(0.4, x); PS_[i] = i * dt < 0.6 ? Math.max(0, s) : S.sc;
     }
     tl.seek(0, true);
   })();
   function rigAt(t) { var i = Math.max(0, Math.min(NX - 1, Math.round(t * HZ))); return { ox: OX_[i], oy: OY_[i], rot: RT_[i] }; }
   function phys(t) { var i = Math.max(0, Math.min(NX - 1, Math.round(t * HZ))); return { x: PX_[i], s: PS_[i] }; }
 
-  // ---- Player: plays once on load; click the logo or Replay to play again. ----
-  function tick() { render(); }
-  function done() { replayBtn.classList.add("show"); }
-  var replayBtn = $("replay");
-  function play() { replayBtn.classList.remove("show"); tl.restart(); }
-  replayBtn.addEventListener("click", play);
-  svg.addEventListener("click", play);
+  // Mark (top of the green bar to the foot of the stem) is 138.9 units tall: 140 px, shrinking on narrow screens.
+  // The finished lockup spans about 735 units centred on x 960.
+  function fit() {
+    var W = svg.clientWidth || 1, H = svg.clientHeight || 1;
+    var k = Math.min(140 / 138.9, (W * 0.86) / 735), w = W / k, h = H / k;
+    svg.setAttribute("viewBox", (960 - w / 2).toFixed(2) + " " + (583 - h / 2).toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2));
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(svg);
+  fit();
 
-  // People who ask for reduced motion get the finished logo, no animation.
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) { tl.seek(tl.duration(), false); render(); replayBtn.hidden = true; }
-  else { tl.seek(0, false); render(); gsap.delayedCall(0.35, function () { tl.play(); }); }
+  tl.seek(0); render();
+  return {
+    play: function () { tl.restart(); },
+    reset: function () { tl.pause(0); render(); },
+    end: function () { tl.pause(tl.duration()); render(); }
+  };
 })();
+
+</script>
+<script>
+// ===== Option 2: Write-on (Finadyne Motion 2, build 7) =====
+const Motion2=(()=>{
+const NS='http://www.w3.org/2000/svg';
+const BLUE='#1b1464',GREEN='#12bfa4';
+// Artwork from Finadyne_Logos_2.svg (unchanged)
+const ART={
+ Mark_Inside:'M629.7,521.7h-28.8c-1.4,0-2.5,1.1-2.5,2.5v48.4c0,1.4,1.1,2.5,2.5,2.5h17.6c1.3,0,2.5-1.1,2.5-2.5v-30.9c0-1.4,1.1-2.5,2.5-2.5h31.9c1.4,0,2.5-1.1,2.5-2.5v-12.5c0-1.4-1.1-2.5-2.5-2.5h-25.7Z',
+ Mark_Outside:'M696.9,494.7q-7.3-7.3-21.4-7.3h-74.6c-1.4,0-2.5,1.1-2.5,2.5v12.5c0,1.4,1.1,2.5,2.5,2.5h67c7.6,0,13.8,6.2,13.8,13.8v25.1c0,7.6-6.2,13.8-13.8,13.8h-27.8c-1.3,0-2.5,1.1-2.5,2.5v12.5c0,1.4,1.2,2.5,2.5,2.5h35.4q14.1,0,21.4-7.3t7.4-21.5v-30.1Q704.3,502.1,696.9,494.7Z',
+ f:'M738.9,576.2v-73.3c0-21.2,12.8-31.7,31.5-31.7s31.4,10.6,31.4,31.7h0c0,.1-17.1.1-17.1.1h0c0-11.3-5.8-15.7-14.3-15.7s-14.2,4.5-14.2,15.6v11.6h36.9v15.7h-36.9v46H738.9Z',
+ i:'M809.7,576.2v-71.7h17.3v71.7H809.7Z',
+ i_dot:'M806.8,484.4c0-6.5,5.1-11.6,11.5-11.6s11.5,5.1,11.5,11.6-5,11.5-11.5,11.5S806.8,490.8,806.8,484.4Z',
+ n1:'M890.5,576.2v-37.3c0-13.6-7.3-20.2-18.2-20.2s-18.2,6.6-18.2,20.2v37.3h-17.2v-37.3c0-24,14.2-36.3,35.4-36.3s35.4,12.2,35.4,36.3v37.3H890.5Z',
+ a:'M992.9,576.2h-15.9v-13.3h-.3c-3.9,9.1-13.2,15.2-25.4,15.2s-35.4-12.3-35.4-37.7,16-37.8,38.6-37.8,38.4,15.2,38.4,38.3V576.2ZM975.6,540.4c0-12.7-8.4-21.7-21.1-21.7s-21.2,9-21.2,21.7,8.6,21.6,21.2,21.6S975.6,553,975.6,540.4Z',
+ d:'M1078,539.8c0,23.2-15.7,38.3-38.4,38.3s-38.6-15.9-38.6-37.7,18.3-37.8,35.4-37.8,19.4,4.6,24,11.9h.3v-41.4h17.3V539.8ZM1060.7,540.4c0-12.7-8.4-21.7-21.1-21.7s-21.2,9-21.2,21.7,8.6,21.6,21.2,21.6S1060.7,553,1060.7,540.4Z',
+ y:'M1140.6,565.8h-.3c-4.2,7.1-11.6,11.5-21.1,11.5-16.5,0-32.2-10.8-32.2-36.4v-36.4h17.3v36.4c0,13.7,7.2,20.2,18.1,20.2s18.2-6.8,18.2-20.2v-36.4h17.3v69.3c0,25-15.9,35-35.8,35s-30.5-7.7-34.5-24.7h17.2c3,6.7,8.6,9.7,17.3,9.7s18.5-5.6,18.5-19.6V565.8Z',
+ n:'M1220.2,576.2v-37.3c0-13.6-7.3-20.2-18.2-20.2s-18.1,6.6-18.1,20.2v37.3h-17.3v-37.3c0-24,14.2-36.3,35.4-36.3s35.5,12.2,35.5,36.3v37.3H1220.2Z',
+ e:'M1262.7,546.5v.3c2.4,9.5,9.8,15.6,20.5,15.6s13.4-2.1,17-6.8h18.5c-5.4,13.7-18.5,22.5-35.5,22.5s-38.6-15.9-38.6-37.7,16-37.8,38.6-37.8,38.4,16,38.4,37.8v6.1H1262.7ZM1263.2,532.4v.3h40.1v-.3c-2.8-8.7-10-14.1-20.1-14.1S1265.9,523.7,1263.2,532.4Z'
+};
+// Pen centre lines, in drawing order: [d, mask width]. Stems are drawn top-down so they land on the baseline.
+// land: stroke index whose end lands on the baseline (the spring fires there)
+const G=[
+ {id:'Mark_Inside',c:GREEN,s:[['M662,530.7 H609.7 V582',26]],land:0},
+ {id:'Mark_Outside',c:BLUE,s:[['M592,496.2 H675 C687,496.2 693.2,503 693.2,515 V546 C693.2,558 687,566.3 675,566.3 H634',26]],land:0,still:true},
+ {id:'f',c:BLUE,s:[['M793.3,506 C793.3,488 784,479.2 770.4,479.2 C757,479.2 747.5,488 747.5,503 V582',24],['M744,522.3 H797',22]],land:0},
+ {id:'i',c:BLUE,s:[['M818.4,500 V582',24]],land:0},
+ {id:'n1',c:BLUE,s:[['M845.5,500 V582',24],['M845.5,539 C845.5,520 857,510.6 872.3,510.6 C887.7,510.6 899.2,520 899.2,539 V582',24]],land:0},
+ {id:'a',c:BLUE,s:[['M984.6,541 C984.6,523.5 971,510.6 954.5,510.6 C937,510.6 924.7,524 924.7,540.4 C924.7,557 937,570 954.5,570 C971,570 984.6,557 984.6,540 V582',26]],land:0},
+ {id:'d',c:BLUE,s:[['M1069.4,466 V582',24],['M1069.4,541 C1069.4,523.5 1056,510.6 1039.6,510.6 C1022,510.6 1009.7,524 1009.7,540.4 C1009.7,557 1022,570 1039.6,570 C1056,570 1069.4,557 1069.4,540',26]],land:0},
+ {id:'y',c:BLUE,s:[['M1095.6,500 V541 C1095.6,560 1106,569.2 1122.4,569.2 C1138,569.2 1149.3,558 1149.3,541',24],['M1149.3,500 V574 C1149.3,596 1137,604.3 1122,604.3 C1110,604.3 1101,601 1094,588',24]],land:0},
+ {id:'n',c:BLUE,s:[['M1175.2,500 V582',24],['M1175.2,539 C1175.2,520 1187,510.6 1202,510.6 C1217.5,510.6 1228.9,520 1228.9,539 V582',24]],land:0},
+ {id:'e',c:BLUE,s:[['M1262,539.5 H1314 C1314,522 1300,510.6 1283.2,510.6 C1266,510.6 1253.6,523 1253.6,540.4 C1253.6,558 1266,570 1283.2,570 C1296,570 1305,565 1311,553',24]],land:0}
+];
+// pace: start gap between pieces, and draw time = base + length × rate
+const STEP=.13, T0=.04, D_BASE=.16, D_RATE=.0012;
+// spring on landing: squash, then stretch up from the baseline, then settle
+const SPR={A:.13,k:9,w:34};
+
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const defs=document.getElementById('m2defs'),art=document.getElementById('m2art'),guides=document.getElementById('m2guides');
+
+for(const g of G){
+  el('path',{id:'p_'+g.id,d:ART[g.id]},defs);
+  const m=el('mask',{id:'m_'+g.id,maskUnits:'userSpaceOnUse',x:500,y:400,width:900,height:300},defs);
+  g.paths=g.s.map(([d,w])=>{el('path',{d,class:'guide'},guides);return el('path',{d,fill:'none',stroke:'#fff','stroke-width':w,'stroke-linejoin':'miter','stroke-miterlimit':8,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},m)});
+  g.lens=g.paths.map(p=>p.getTotalLength());
+  // the mask sits on the fill inside the moving group, so it travels with the letter
+  g.grp=el('g',{},art);
+  g.fill=el('use',{href:'#p_'+g.id,fill:g.c,mask:`url(#m_${g.id})`},g.grp);
+}
+el('path',{id:'p_i_dot',d:ART.i_dot},defs);
+const I=G.find(g=>g.id==='i');
+const dot=el('use',{href:'#p_i_dot',fill:GREEN},I.grp);
+const DOT={cx:818.3,cy:484.35,r:11.55};
+
+// ---- deterministic render: every frame is computed from t, so scrubbing is exact ----
+const cl=x=>x<0?0:x>1?1:x;
+// eases: drop accelerates into the landing like gravity; the rest is a smooth in-out
+const easeIn=p=>p*p, easeIO=p=>p<.5?4*p**3:1-(-2*p+2)**3/2;
+const spring=tau=>tau<0?0:SPR.A*Math.exp(-tau*SPR.k)*Math.cos(tau*SPR.w);
+G.forEach((g,k)=>{
+  g.s0=T0+k*STEP;g.L=g.lens.reduce((a,b)=>a+b,0);g.D=D_BASE+g.L*D_RATE;
+  const landLen=g.lens.slice(0,g.land+1).reduce((a,b)=>a+b,0);
+  g.ease=g.still?easeIO:landLen>=g.L-.5?easeIn:easeIO;   // still: plain trim, no spring
+  let p=0;while(p<1&&g.ease(p)*g.L<landLen-.01)p+=.0005;   // time the stem reaches the baseline
+  g.tl=g.s0+p*g.D;
+  const bb=g.fill.getBBox();g.cx=bb.x+bb.width/2;g.base=g.id.startsWith('Mark')?575.1:576.2;
+});
+// dot: carried on the i's top, pushed off at the top of the i's stretch, one small bounce
+const DOT_OFF=I.tl+Math.PI/SPR.w, TA=.26, TB=.12;
+const DUR=Math.max(...G.map(g=>Math.max(g.s0+g.D,g.tl+.45)),DOT_OFF+TA+TB)+1.1;
+// pan: the lockup starts with the mark centred and glides into its final place as letters reveal.
+// target follows how far right the drawn letters reach; a critically damped follower (precomputed at 240 Hz, so scrubbing is exact) smooths it
+const MK_R=704.3, END_R=1321.6, MK_SHIFT=960-(598.4+704.3)/2;
+const reach=t=>{let r=MK_R;for(const g of G){if(g.id.startsWith('Mark'))continue;const bb=g.fill.getBBox(),R=bb.x+bb.width,q=cl((t-g.s0)/g.D*1.8);if(q>0)r=Math.max(r,g.R0+(R-g.R0)*q)}return r};
+{let prev=MK_R;for(const g of G){if(g.id.startsWith('Mark'))continue;g.R0=prev;const bb=g.fill.getBBox();prev=bb.x+bb.width}}
+const HZ=240,PAN=[];{let x=MK_SHIFT,v=0;const w=15;for(let i=0;i<=Math.ceil(DUR*HZ);i++){const tgt=MK_SHIFT*(1-(reach(i/HZ)-MK_R)/(END_R-MK_R));const a=w*w*(tgt-x)-2*w*v;v+=a/HZ;x+=v/HZ;PAN.push(x)}}
+const pan=t=>PAN[Math.min(PAN.length-1,Math.max(0,Math.round(t*HZ)))];
+const iTop=t=>576.2-(576.2-504.5)*(1-spring(t-I.tl));
+function render(t){
+  const px=pan(t);art.setAttribute('transform',`translate(${px} 0)`);guides.setAttribute('transform',`translate(${px} 0)`);
+  for(const g of G){
+    const p=cl((t-g.s0)/g.D);
+    // hidden before it starts; mask dropped once finished so the exact artwork is left (no seams)
+    g.fill.style.display=p>0?'':'none';
+    if(p>=1)g.fill.removeAttribute('mask');else g.fill.setAttribute('mask',`url(#m_${g.id})`);
+    let rev=g.ease(p)*g.L;
+    g.paths.forEach((pa,j)=>{const l=g.lens[j],v=cl(rev/l);pa.setAttribute('stroke-dashoffset',v>=1?0:1-v);rev-=l});
+    const sp=g.still?0:spring(t-g.tl);
+    g.grp.setAttribute('transform',`translate(${g.cx} ${g.base}) scale(${1+sp*.5} ${1-sp}) translate(${-g.cx} ${-g.base})`);
+  }
+  let y,sc=1,op=1;const rest=DOT.cy,ride=v=>v-DOT.r-.6;
+  if(t<I.s0){op=0;y=ride(504.5)}
+  else if(t<DOT_OFF){y=ride(iTop(t));sc=.3+.7*cl((t-I.s0)/I.D)}
+  else{const y0=ride(iTop(DOT_OFF)),tau=t-DOT_OFF;
+    if(tau<TA){const u=tau/TA;y=(1-u)*y0+u*rest-4*11*u*(1-u)}
+    else if(tau<TA+TB){const u=(tau-TA)/TB;y=rest-4*2*u*(1-u)}
+    else y=rest}
+  // dot sits outside the i's spring transform, so undo it: draw in page space
+  dot.setAttribute('opacity',op);
+  const sp=spring(t-I.tl),sy=1-sp,sx=1+sp*.5;
+  // inverse of the group's scale about (cx,base)
+  const ix=I.cx,ib=I.base;
+  dot.setAttribute('transform',`translate(${ix} ${ib}) scale(${1/sx} ${1/sy}) translate(${-ix} ${-ib}) translate(${DOT.cx} ${y}) scale(${sc}) translate(${-DOT.cx} ${-DOT.cy})`);
+}
+
+
+  const svg=document.getElementById('logo2');
+  // mark is 88 units tall: 140 px, shrinking on narrow screens so the 723-unit lockup fits
+  const fit=()=>{const W=svg.clientWidth||1,H=svg.clientHeight||1,k=Math.min(140/88,W*.86/723),w=W/k,h=H/k;
+    svg.setAttribute('viewBox',`${960-w/2} ${541-h/2} ${w} ${h}`)};
+  new ResizeObserver(fit).observe(svg);fit();
+  let t0=0,run=false;
+  const loop=now=>{if(!run)return;const t=Math.min((now-t0)/1000,DUR-1.1);render(t);if(t<DUR-1.1)requestAnimationFrame(loop);else{run=false;document.dispatchEvent(new CustomEvent('fd-done',{detail:1}))}};
+  render(0);
+  return{
+    play(){t0=performance.now();if(!run){run=true;requestAnimationFrame(loop)}},
+    reset(){run=false;render(0)},
+    end(){run=false;render(DUR)}
+  };
+})();
+</script>
+<script>
+{
+const deck=document.getElementById('deck'),opts=[...document.querySelectorAll('.opt')],dots=[...document.querySelectorAll('#nav button')],hint=document.getElementById('hint');
+const players=[Motion1,Motion2];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=-1;
+const rp=document.getElementById('replay');
+document.addEventListener('fd-done',e=>{if(e.detail===cur)rp.classList.add('show')});
+rp.onclick=e=>{e.stopPropagation();rp.classList.remove('show');players[cur].play()};
+function activate(i){
+  if(i===cur)return;cur=i;rp.classList.remove('show');
+  players.forEach((p,k)=>{if(k!==i)p.reset()});
+  reduce?players[i].end():players[i].play();
+  dots.forEach((d,k)=>d.setAttribute('aria-current',k===i));
+  if(i>0)hint.style.opacity=0;
+  if(location.hash!=='#'+opts[i].id)history.replaceState(null,'','#'+opts[i].id);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)activate(opts.indexOf(e.target))}),{root:deck,threshold:.6});
+opts.forEach(o=>io.observe(o));
+const go=i=>opts[Math.max(0,Math.min(opts.length-1,i))].scrollIntoView({behavior:reduce?'auto':'smooth'});
+dots.forEach(d=>d.onclick=()=>go(+d.dataset.i));
+// click or tap a logo to replay it
+opts.forEach((o,k)=>o.addEventListener('click',()=>{if(k===cur){rp.classList.remove('show');reduce?players[k].end():players[k].play()}}));
+addEventListener('keydown',e=>{
+  if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+});
+const start=opts.findIndex(o=>'#'+o.id===location.hash);
+if(start>0)opts[start].scrollIntoView();
+deck.focus({preventScroll:true});
+}
 </script>
 </body>
 </html>
