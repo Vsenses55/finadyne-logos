@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finadyne</title>
-<meta name="claude:search" content="Two code-driven logo animations for the Finadyne brand, each shown alone and centred on a full-screen background. Scroll, swipe or use the arrow keys to flip between option 1, where a bouncing dot builds the mark, and option 2, where the mark and letters draw on with springy trim paths. Built from live SVG and JavaScript, no video.">
+<meta name="claude:search" content="Three code-driven logo animations for the Finadyne brand, each shown alone and centred on a full-screen background. Scroll, swipe or use the arrow keys to flip between option 1, where a bouncing dot builds the mark, option 2, where the mark and letters draw on with trim paths, and option 3, where construction lines draft the mark and letters. Built from live SVG and JavaScript, no video.">
 <style>
 /* Background colour for the whole page: change this one value. */
 :root{--bg:#fbf7ef;--ink:#1b1464;--muted:#8a88a3;color-scheme:light}
@@ -105,11 +105,17 @@ body{font:14px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--ink)}
     </svg>
     <p class="cap">Option 2 · Write-on</p>
   </section>
+  <section class="opt" id="option-3" aria-label="Option 3">
+    <svg id="logo3" class="logo" viewBox="500 300 920 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Finadyne logo, option 3: construction lines draft the mark, then its guides draw the letters">
+      <defs id="m3defs"></defs>
+    </svg>
+    <p class="cap">Option 3 · Drafting</p>
+  </section>
 </main>
 
 <style>
-#nav{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
-#nav button{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+#nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:0}
+#nav button{width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 #nav button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.45;transition:transform .25s,opacity .25s}
 #nav button[aria-current=true]::before{opacity:1;background:var(--ink);transform:scale(1.25)}
 #nav button:focus-visible{outline:2px solid #12bfa4;outline-offset:-6px;border-radius:50%}
@@ -121,6 +127,7 @@ body{font:14px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--ink)}
 <nav id="nav" aria-label="Logo options">
   <button data-i="0" aria-label="Option 1" aria-current="true"></button>
   <button data-i="1" aria-label="Option 2" aria-current="false"></button>
+  <button data-i="2" aria-label="Option 3" aria-current="false"></button>
 </nav>
 <p id="hint">Scroll to see option 2</p>
 <button id="replay" type="button">Replay</button>
@@ -620,9 +627,196 @@ function render(t){
 })();
 </script>
 <script>
+// ===== Option 3: Construction lines (Finadyne Motion 3, build 4) =====
+const Motion3=(()=>{
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('logo3'),defs=document.getElementById('m3defs');
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const set=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+
+// ---- timing (seconds) ----
+const T={
+  vert:0, horiz:.14, circ:.36, diag:.92,        // draft: guides draw in
+  trace:1.2, fill:1.62, blue:1.95, clear:1.75,  // form: shapes trace, fill, spare guides leave
+  turn:2.35, turnD:.75,                          // mark turns 45°, bars close
+  rule:3.1, ruleD:.7,                            // baseline runs out, cap line lifts off it
+  slide:2.88, slideD:1.1,                        // lockup glides to its final place
+  sweep:3.18, sweepD:.95,                       // upright guide travels right and drafts the letters
+  lag:.05, letter:.52,                          // each letter builds just after the guide passes it
+  exit:4.2, exitD:.42, hold:1.3
+};
+const DUR=T.exit+T.exitD+T.hold;
+const LINE='#5d5a63', LINE_O=.4,   // graphite: each line is see-through, so crossings and overlaps build up like pencil
+   INK='#313d51', GREEN='#00a581';
+const LINE_PX=.8, TRACE_PX=1.4, TRACE_O=.9, TRACE='#4cc69c';                  // on-screen weights
+
+// ---- eases: precise, no overshoot ----
+const cl=x=>x<0?0:x>1?1:x, seg=(t,a,d)=>cl((t-a)/d), mix=(a,b,p)=>a+(b-a)*p;
+const out=p=>1-(1-p)**4, io=p=>p<.5?4*p**3:1-(2-2*p)**3/2, io2=p=>p<.5?2*p*p:1-(2-2*p)**2/2;
+
+// ---- artwork: artboard 2 of Finadyne_Logos_3.ai, unchanged ----
+const ART={
+ "F": "M 727.023 516.504 L 801.105 516.504 L 801.105 531.277 L 741.91 531.277 L 741.91 549.402 L 789.578 549.402 L 789.578 564.176 L 741.91 564.176 L 741.91 597.074 L 727.023 597.074 Z",
+ "I": "M 810.504 516.504 L 825.273 516.504 L 825.273 597.074 L 810.504 597.074 Z",
+ "N1": "M 900.699 575.59 L 900.699 516.504 L 915.582 516.504 L 915.582 597.074 L 899.469 597.074 L 849.781 537.988 L 849.781 597.074 L 835.012 597.074 L 835.012 516.504 L 851.125 516.504 Z",
+ "A": "M 939.422 555.223 L 990.34 555.223 L 990.34 532.059 C 990.34 531.539 990.078 531.277 989.559 531.277 L 940.207 531.277 C 939.684 531.277 939.422 531.539 939.422 532.059 Z M 940.207 516.504 L 989.559 516.504 C 993.883 516.504 997.574 518.016 1000.637 521.035 C 1003.695 524.059 1005.223 527.734 1005.223 532.059 L 1005.223 597.078 L 990.34 597.078 L 990.34 569.996 L 939.422 569.996 L 939.422 597.078 L 924.652 597.078 L 924.652 532.059 C 924.652 527.734 926.16 524.059 929.184 521.035 C 932.203 518.016 935.879 516.504 940.207 516.504",
+ "D": "M 1081.207 581.52 L 1081.207 532.059 C 1081.207 531.539 1080.945 531.277 1080.422 531.277 L 1031.074 531.277 C 1030.551 531.277 1030.289 531.539 1030.289 532.059 L 1030.289 581.52 C 1030.289 582.043 1030.551 582.305 1031.074 582.305 L 1080.422 582.305 C 1080.945 582.305 1081.207 582.043 1081.207 581.52 M 1015.52 516.504 L 1080.422 516.504 C 1084.75 516.504 1088.441 518.016 1091.5 521.039 C 1094.559 524.059 1096.09 527.734 1096.09 532.059 L 1096.09 581.52 C 1096.09 585.848 1094.559 589.523 1091.5 592.543 C 1088.441 595.566 1084.75 597.078 1080.422 597.078 L 1015.52 597.078 Z",
+ "Y": "M 1170.508 516.504 L 1188.188 516.504 L 1150.922 566.973 L 1150.922 597.074 L 1136.152 597.074 L 1136.152 566.973 L 1098.887 516.504 L 1116.457 516.504 L 1143.539 550.746 Z",
+ "N2": "M 1260.762 575.59 L 1260.762 516.504 L 1275.645 516.504 L 1275.645 597.074 L 1259.531 597.074 L 1209.848 537.988 L 1209.848 597.074 L 1195.074 597.074 L 1195.074 516.504 L 1211.188 516.504 Z",
+ "E": "M 1359.797 516.504 L 1359.797 531.277 L 1300.598 531.277 L 1300.598 549.402 L 1348.27 549.402 L 1348.27 564.176 L 1300.598 564.176 L 1300.598 582.305 L 1359.797 582.305 L 1359.797 597.074 L 1285.715 597.074 L 1285.715 516.504 Z",
+ "top": "M 644.543 532.035 L 706.41 593.902 L 706.477 559.938 C 706.492 550.301 702.676 541.055 695.859 534.238 L 644.543 482.926 C 630.984 496.484 630.984 518.473 644.543 532.035",
+ "blue": "M 565.207 562.262 C 558.535 568.934 558.535 579.746 565.207 586.418 L 565.605 586.816 C 572.277 593.488 583.09 593.488 589.762 586.816 L 592.578 584 C 606.141 570.441 628.121 570.445 641.684 584.004 L 592.574 534.895 Z",
+ "bot": "M 592.324 535.145 L 568.039 559.43 C 581.602 545.891 603.574 545.895 617.129 559.449 L 620.625 562.945 L 643.641 586.461 C 650.453 593.273 659.699 597.098 669.336 597.074 L 703.301 597.012 L 641.434 535.145 C 634.652 528.363 625.766 524.973 616.879 524.973 C 607.992 524.973 599.105 528.363 592.324 535.145"
+};
+const grad=(id,x1,x2,m,stops)=>{const g=el('linearGradient',{id:'m3'+id,gradientUnits:'userSpaceOnUse',x1,x2,y1:0,y2:0,gradientTransform:`matrix(${m})`},defs);stops.forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},g))};
+grad('g0',-0.078457,1.000481,[86.42205, 86.42205, -86.42205, 86.42205, 632.266357, 495.201477],[[0.0,"#9bf8c7"],[0.125,"#95f4c4"],[0.1875,"#8deebf"],[0.25,"#85e9bb"],[0.3125,"#7de4b6"],[0.375,"#75deb1"],[0.4375,"#6cd9ad"],[0.5,"#63d3a8"],[0.5625,"#5acea4"],[0.625,"#50c89e"],[0.6875,"#46c299"],[0.75,"#3bbd95"],[0.8125,"#2eb790"],[0.875,"#1fb28b"],[0.9375,"#07ab85"],[1.0,"#00a581"]]);
+grad('g1',-0.020466,1.000006,[81.478966, 0, 0, 81.478966, 560.203552, 563.357422],[[0.0,"#4c3d97"],[0.1406,"#4b3c92"],[0.2656,"#493b8d"],[0.3906,"#483988"],[0.5156,"#473982"],[0.6406,"#44377d"],[0.7656,"#433678"],[0.8906,"#423572"],[1.0,"#40336d"]]);
+grad('g2',-0.199349,1.000491,[86.422378, 86.422378, -86.422378, 86.422378, 592.459106, 535.009277],[[0.0,"#9bf8c7"],[0.1914,"#97f5c5"],[0.2227,"#93f2c3"],[0.2539,"#8ff0c0"],[0.2852,"#8aedbe"],[0.3164,"#86e9bb"],[0.3477,"#81e7b8"],[0.3789,"#7de4b6"],[0.4102,"#78e0b3"],[0.4414,"#73deb1"],[0.4727,"#6fdbaf"],[0.5039,"#6ad7ac"],[0.5352,"#65d5a9"],[0.5664,"#60d1a6"],[0.5977,"#5bcea4"],[0.6289,"#55cca1"],[0.6602,"#50c89e"],[0.6914,"#4bc59b"],[0.7227,"#44c299"],[0.7539,"#3fbf97"],[0.7852,"#38bb94"],[0.8164,"#31b991"],[0.8477,"#2bb58e"],[0.8789,"#21b28b"],[0.9102,"#18af88"],[0.9414,"#07ab85"],[0.9727,"#00a883"],[1.0,"#00a581"]]);
+
+
+// ---- geometry ----
+// Artboard 1 (upright) -> artboard 2 (lockup) is an exact 45° turn at 79.35%; the top bar also closes in by GAP.
+const K=.7935067, TB=[410.72315,-274.13272], GAP=15.5236, PIV=[960,540], OFF=327;
+const mat=(s,a,c)=>{const co=s*Math.cos(a),si=s*Math.sin(a);return [co,si,-si,co,c[0]-co*PIV[0]+si*PIV[1],c[1]-si*PIV[0]-co*PIV[1]]};
+const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+const inv=m=>{const d=m[0]*m[3]-m[1]*m[2];return [m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d]};
+const h=K*Math.SQRT1_2, END=[h,h,-h,h,...TB], PEND=ap(END,...PIV), INV=inv(END).join();
+const TOPSHIFT=`translate(0 ${-GAP})`;            // top bar artwork back to its upright place
+
+// construction guides, artboard 1
+const HL=[450.741,494.504,515.128,558.891].map(y=>[833.379,y,1150.23,y]);
+const VL=[882.985,926.749].map(x=>[x,317.08,x,756.94]);
+const DU=[898.168,355.484,1122.215,579.531], DL=[898.166,654.573,1122.215,430.527];
+const R=43.763, CI=[[926.75,450.741],[970.512,494.504],[926.75,558.891],[926.749,602.654],[970.512,602.654]].map(c=>[...c,R]).concat([[905.089,607.531,21.66]]);
+// visible outlines traced over the guides
+const TR=[
+ 'M882.98,450.74C882.98,474.91 902.58,494.5 926.75,494.5H1037.01L1006.8,464.18C998.23,455.58 986.59,450.74 974.45,450.74Z',
+ 'M882.98,602.62V559.34C882.98,535.16 902.58,515.57 926.75,515.57H1037.01L1006.8,545.9C998.23,554.5 986.59,559.34 974.45,559.34L926.75,558.89C902.59,558.89 883.01,578.46 882.98,602.62Z',
+ 'M970.51,558.89C946.34,558.89 926.75,578.48 926.75,602.64V607.66C926.75,619.55 917.11,629.19 905.22,629.19H904.51C892.63,629.19 882.98,619.55 882.98,607.66V602.62C883.01,578.46 902.59,558.89 926.75,558.89'
+];
+
+// ---- build ----
+const gGuides=el('g',{fill:'none',stroke:LINE,'stroke-opacity':LINE_O});
+const lines=[...VL.map((l,i)=>[l,T.vert+i*.07,.6,T.clear+i*.04]),...HL.map((l,i)=>[l,T.horiz+i*.06,.55,T.clear+.06+i*.04])].map(([l,a,d,c])=>({l,a,d,c,e:el('line',{},gGuides)}));
+const circs=CI.map((c,i)=>({c,a:T.circ+i*.08,o:T.clear+.02+i*.04,s:(i%2?0:Math.PI),e:el('path',{},gGuides)}));
+const dU=el('line',{},gGuides), dL=el('line',{},gGuides), cap=el('line',{},gGuides);
+
+const bars=el('g',{}), gTop=el('g',{},bars), gBot=el('g',{},bars);
+const clipOf=(id,n)=>{const c=el('clipPath',{id:'m3'+id},defs);return Array.from({length:n},()=>el('rect',{},c))};
+const [rTop]=clipOf('cTop',1), [rBot]=clipOf('cBot',1);
+const mk=el('mask',{id:'m3mBlue',maskUnits:'userSpaceOnUse',x:860,y:530,width:140,height:130},defs);
+const pen=el('path',{d:'M984,577C938,574 904.9,584 904.9,612V642',fill:'none',stroke:'#fff','stroke-width':64,pathLength:1,'stroke-dasharray':'1 1.1'},mk);
+const wTop=el('g',{},gTop); el('path',{d:ART.top,fill:'url(#m3g0)',transform:`${TOPSHIFT} matrix(${INV})`},wTop);
+const wBlue=el('g',{},gBot); el('path',{d:ART.blue,fill:'url(#m3g1)',transform:`matrix(${INV})`},wBlue);
+const wBot=el('g',{},gBot); el('path',{d:ART.bot,fill:'url(#m3g2)',transform:`matrix(${INV})`},wBot);
+const traces=TR.map(d=>el('path',{d,fill:'none',stroke:TRACE,'stroke-opacity':TRACE_O,'stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1.1'}));
+
+// letters: straight limbs that extend along a ruler. [x, y, w, h, direction, start, end] (start/end inside the letter's own time)
+const Y0=515,H=83.5;
+const LET=[
+ {k:'F',x:727.02,c:INK,s:[[726,Y0,16.2,H,'up',0,.5],[741.5,Y0,61,17,'right',.38,1],[741.5,548.6,50,16.4,'right',.38,.86]]},
+ {k:'I',x:810.5,c:INK,s:[[809.5,Y0,17,H,'up',0,.7]]},
+ {k:'N1',x:835.01,c:INK,s:[[834,Y0,16,H,'up',0,.45],[849.5,Y0,51.5,H,'down',.25,.7],[900.6,Y0,16,H,'up',.5,1]]},
+ {k:'A',x:924.65,c:INK,s:[[923.6,Y0,16.1,H,'up',0,.5],[939.2,Y0,51.4,17.2,'right',.38,.82],[939.2,554.4,51.4,16.4,'right',.38,.82],[990.1,Y0,16.2,H,'down',.68,1]]},
+ {k:'D',x:1015.52,c:GREEN,s:[[1014.5,Y0,16.1,H,'up',0,.5],[1030,Y0,51.4,17.2,'right',.32,.76],[1030,581.4,51.4,17.2,'right',.32,.76],[1081,Y0,16.2,42,'down',.66,1],[1081,556.6,16.2,42,'up',.66,1]]},
+ {k:'Y',x:1098.89,c:GREEN,s:[[1097.8,Y0,91.6,H,'up',0,.9]]},
+ {k:'N2',x:1195.07,c:GREEN,s:[[1194,Y0,16.1,H,'up',0,.45],[1209.6,Y0,51.4,H,'down',.25,.7],[1260.6,Y0,16.2,H,'up',.5,1]]},
+ {k:'E',x:1285.71,c:GREEN,s:[[1284.7,Y0,16.2,H,'up',0,.5],[1300.3,Y0,60.6,17,'right',.38,1],[1300.3,548.6,49,16.4,'right',.38,.9],[1300.3,581.5,60.6,17,'right',.38,1]]}
+];
+const gWord=el('g',{});
+const [sweepClip]=clipOf('cSweep',1); set(sweepClip,{x:706,y:480,height:150});
+const gOut=el('g',{'clip-path':'url(#m3cSweep)',fill:'none',stroke:LINE,'stroke-opacity':LINE_O},gWord);
+for(const L of LET){
+  L.o=el('path',{d:ART[L.k]},gOut);
+  L.r=clipOf('c'+L.k,L.s.length);
+  L.f=el('path',{d:ART[L.k],fill:L.c,'fill-rule':'evenodd'},gWord);
+}
+// the travelling guide's position, and when it reaches each letter
+const X0=706.45, X1=1366, sweepX=t=>mix(X0,X1,io2(seg(t,T.sweep,T.sweepD)));
+for(const L of LET){let t=T.sweep;while(sweepX(t)<L.x)t+=1/480;L.t0=t+T.lag}
+
+const arc=([x,y,r],a,b)=>{ // from fraction a to b of the circle, starting at angle s
+  return s=>{const n=Math.max(2,Math.ceil((b-a)*4)),p=u=>[x+r*Math.cos(s+u*2*Math.PI),y+r*Math.sin(s+u*2*Math.PI)];
+    let d='M'+p(a).map(v=>v.toFixed(3));for(let i=1;i<=n;i++)d+=`A${r} ${r} 0 0 1 ${p(a+(b-a)*i/n).map(v=>v.toFixed(3))}`;return d}};
+const ln=(e,x1,y1,x2,y2,vis=true)=>set(e,{x1,y1,x2,y2,visibility:vis?'visible':'hidden'});
+
+// ---- every frame is computed from t, so scrubbing is exact ----
+let px=1; // svg units per screen pixel
+let now=0;
+// same lockup width as options 1 and 2, shrinking on narrow screens the same way (this lockup is 800 units wide)
+const fit=()=>{const W=svg.clientWidth||1,H=svg.clientHeight||1,k=Math.min(704*140/138.9,W*.86*704/735)/800,w=W/k,h=H/k;
+  px=1/k;svg.setAttribute('viewBox',`${960-w/2} ${540-h/2} ${w} ${h}`);render(now)};
+function render(t){
+  now=t;
+  gGuides.setAttribute('stroke-width',LINE_PX*px); gOut.setAttribute('stroke-width',LINE_PX*px);
+  // draft: each guide shoots in; later its tail catches up with its head and it is gone
+  for(const g of lines){const b=out(seg(t,g.a,g.d)),a=io(seg(t,g.c,.5)),[x1,y1,x2,y2]=g.l;
+    ln(g.e,mix(x1,x2,a),mix(y1,y2,a),mix(x1,x2,b),mix(y1,y2,b),b>a)}
+  for(const g of circs){const b=io(seg(t,g.a,.7)),a=io(seg(t,g.o,.5)),v=b-a>.001;
+    g.e.setAttribute('visibility',v?'visible':'hidden');if(v)g.e.setAttribute('d',arc(g.c,a,b)(g.s))}
+
+  // turn
+  const q=io(seg(t,T.turn,T.turnD)), sl=OFF*(1-io(seg(t,T.slide,T.slideD)));
+  // before the slide the mark is centred on the stage; sl then carries mark, guides and letters together
+  const M=mat(mix(1,K,q),q*Math.PI/4,[mix(960,PEND[0]+OFF,q)+(sl-OFF),mix(540,PEND[1],q)]);
+  gBot.setAttribute('transform',`matrix(${M})`);
+  gTop.setAttribute('transform',`matrix(${M}) translate(0 ${GAP*q})`);
+
+  // form: trace, then fill along each bar
+  traces.forEach((e,i)=>{const p=io(seg(t,T.trace+i*.1,.62)),o=1-seg(t,(i==2?T.blue:T.fill+i*.07)+.2,.3);
+    set(e,{'stroke-width':TRACE_PX*px,'stroke-dashoffset':1-p,opacity:o,visibility:p>0&&o>0?'visible':'hidden'})});
+  const wipe=(w,r,id,p,y,hh)=>{w.style.display=p>0?'':'none';if(p>=1)w.removeAttribute('clip-path');else{w.setAttribute('clip-path',`url(#m3${id})`);set(r,{x:880,y,width:160*p,height:hh})}};
+  wipe(wTop,rTop,'cTop',io(seg(t,T.fill,.55)),445,55);
+  wipe(wBot,rBot,'cBot',io(seg(t,T.fill+.07,.55)),510,100);
+  const pb=io(seg(t,T.blue,.48));wBlue.style.display=pb>0?'':'none';pen.setAttribute('stroke-dashoffset',1-pb);
+  if(pb>=1)wBlue.removeAttribute('mask');else wBlue.setAttribute('mask','url(#m3mBlue)');
+
+  // the two diagonals: drawn last, they swing with the mark and become the baseline and the upright ruler
+  const du=out(seg(t,T.diag,.5)), dl=out(seg(t,T.diag+.1,.5));
+  const off=out(seg(t,T.exit-.02,.3));
+  let a=ap(M,DU[0],DU[1]+GAP*q), b=ap(M,mix(DU[0],DU[2],du),mix(DU[1],DU[3],du)+GAP*q);
+  if(q>=1){ // shorten to just over the letter height, travel right, then drop into the baseline
+    const c=io(seg(t,T.turn+T.turnD-.02,.35)),x=sweepX(t)+sl;
+    a=[x,mix(mix(a[1],500,c),597.05,off)]; b=[x,mix(mix(b[1],612,c),597.05,off)];
+  }
+  ln(dU,...a,...b,du>0&&off<1);
+  let c=ap(M,DL[0],DL[1]), d=ap(M,mix(DL[0],DL[2],dl),mix(DL[1],DL[3],dl));
+  const run=io(seg(t,T.rule,T.ruleD)), ret=io(seg(t,T.exit,T.exitD));
+  const bx0=ap(END,DL[0],DL[1])[0], bx1=ap(END,DL[2],DL[3])[0];
+  if(q>=1){const e=mix(bx1,X1,run);c=[mix(bx0,X1,ret)+sl,597.05];d=[e+sl,597.05]}
+  ln(dL,...c,...d,dl>0&&ret<1);
+  // cap-height line lifts off the baseline like a parallel rule
+  const up=io(seg(t,T.rule,.28)), cy=mix(597.05,516.5,up);
+  ln(cap,mix(X0,X1,ret)+sl,cy,mix(X0,X1,run)+sl,cy,up>0&&ret<1);
+
+  // letters
+  gWord.setAttribute('transform',`translate(${sl} 0)`);
+  sweepClip.setAttribute('width',Math.max(0,sweepX(t)-706));
+  for(const L of LET){
+    const p=seg(t,L.t0,T.letter);
+    L.o.setAttribute('opacity',1-seg(p,.7,.3)); L.o.style.display=p>=1||t<T.sweep?'none':'';
+    L.f.style.display=p>0?'':'none';
+    if(p>=1)L.f.removeAttribute('clip-path');else L.f.setAttribute('clip-path',`url(#m3c${L.k})`);
+    L.s.forEach(([x,y,w,hh,dir,s0,s1],i)=>{const v=io2(seg(p,s0,s1-s0)),r=L.r[i];
+      if(dir=='right')set(r,{x,y,width:w*v,height:hh});
+      else set(r,{x,y:dir=='up'?y+hh*(1-v):y,width:w,height:hh*v})});
+  }
+}
+
+  new ResizeObserver(fit).observe(svg);
+  let t0=0,run=false;const END_T=T.exit+T.exitD;
+  const loop=n=>{if(!run)return;const t=Math.min(Math.max(0,n-t0)/1000,END_T);render(t);if(t<END_T)requestAnimationFrame(loop);else{run=false;document.dispatchEvent(new CustomEvent('fd-done',{detail:2}))}};
+  fit();
+  return{
+    play(){t0=performance.now();if(!run){run=true;requestAnimationFrame(loop)}},
+    reset(){run=false;render(0)},
+    end(){run=false;render(DUR)}
+  };
+})();
+</script>
+<script>
 {
 const deck=document.getElementById('deck'),opts=[...document.querySelectorAll('.opt')],dots=[...document.querySelectorAll('#nav button')],hint=document.getElementById('hint');
-const players=[Motion1,Motion2];
+const players=[Motion1,Motion2,Motion3];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=-1;
 const rp=document.getElementById('replay');

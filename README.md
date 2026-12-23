@@ -2,12 +2,13 @@
 
 A code-based logo animation, built with AI: inline SVG and JavaScript (GSAP), with no video files.
 
-- `index.html` is the whole thing: two logo options, each centred on `#fbf7ef`.
+- `index.html` is the whole thing: three logo options, each centred on `#fbf7ef`.
   - **Option 1 · Mark build:** a dot builds the mark, then the letters draw in.
-  - **Option 2 · Write-on:** the mark and letters draw on as trim paths; stems drop onto the baseline and spring back up.
+  - **Option 2 · Write-on:** the mark and letters draw on as trim paths; each piece rises from below and falls into place.
+  - **Option 3 · Drafting:** construction lines draft the mark, then its own guides draw the letters.
 - Scroll, swipe or use the arrow keys to flip between the options (or click the dots on the right). Each option plays when it comes into view.
 - Click the logo or the **Replay** button to play the current option again.
-- Link straight to an option with `#option-1` or `#option-2` at the end of the address.
+- Link straight to an option with `#option-1`, `#option-2` or `#option-3` at the end of the address.
 - People with "reduce motion" turned on see the finished logos without the animation.
 
 ## Publish with GitHub Desktop + GitHub Pages
