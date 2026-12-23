@@ -502,7 +502,7 @@ const Motion1 = (function () {
 
 </script>
 <script>
-// ===== Option 2: Write-on (Finadyne Motion 2, build 7) =====
+// ===== Option 2: Write-on (Finadyne Motion 2, build 9) =====
 const Motion2=(()=>{
 const NS='http://www.w3.org/2000/svg';
 const BLUE='#1b1464',GREEN='#12bfa4';
@@ -521,7 +521,7 @@ const ART={
  e:'M1262.7,546.5v.3c2.4,9.5,9.8,15.6,20.5,15.6s13.4-2.1,17-6.8h18.5c-5.4,13.7-18.5,22.5-35.5,22.5s-38.6-15.9-38.6-37.7,16-37.8,38.6-37.8,38.4,16,38.4,37.8v6.1H1262.7ZM1263.2,532.4v.3h40.1v-.3c-2.8-8.7-10-14.1-20.1-14.1S1265.9,523.7,1263.2,532.4Z'
 };
 // Pen centre lines, in drawing order: [d, mask width]. Stems are drawn top-down so they land on the baseline.
-// land: stroke index whose end lands on the baseline (the spring fires there)
+// land: stroke index whose end lands on the baseline (strokes that end there accelerate into it)
 const G=[
  {id:'Mark_Inside',c:GREEN,s:[['M662,530.7 H609.7 V582',26]],land:0},
  {id:'Mark_Outside',c:BLUE,s:[['M592,496.2 H675 C687,496.2 693.2,503 693.2,515 V546 C693.2,558 687,566.3 675,566.3 H634',26]],land:0,still:true},
@@ -532,12 +532,15 @@ const G=[
  {id:'d',c:BLUE,s:[['M1069.4,466 V582',24],['M1069.4,541 C1069.4,523.5 1056,510.6 1039.6,510.6 C1022,510.6 1009.7,524 1009.7,540.4 C1009.7,557 1022,570 1039.6,570 C1056,570 1069.4,557 1069.4,540',26]],land:0},
  {id:'y',c:BLUE,s:[['M1095.6,500 V541 C1095.6,560 1106,569.2 1122.4,569.2 C1138,569.2 1149.3,558 1149.3,541',24],['M1149.3,500 V574 C1149.3,596 1137,604.3 1122,604.3 C1110,604.3 1101,601 1094,588',24]],land:0},
  {id:'n',c:BLUE,s:[['M1175.2,500 V582',24],['M1175.2,539 C1175.2,520 1187,510.6 1202,510.6 C1217.5,510.6 1228.9,520 1228.9,539 V582',24]],land:0},
- {id:'e',c:BLUE,s:[['M1262,539.5 H1314 C1314,522 1300,510.6 1283.2,510.6 C1266,510.6 1253.6,523 1253.6,540.4 C1253.6,558 1266,570 1283.2,570 C1296,570 1305,565 1311,553',24]],land:0}
+ // e: the crossbar draws left to right inside its own clip, then the bowl runs from the crossbar's right end up, round and down,
+ // clipped so it never touches the crossbar. No corner in either stroke, so the leading edge stays clean.
+ {id:'e',c:BLUE,s:[['M1255,539.5 H1326',18,'M1262.7,532.4 H1322.6 V546.5 H1262.7 Z'],['M1312.5,539.5 C1312.5,522 1300,510.6 1283.2,510.6 C1266,510.6 1253.6,523 1253.6,540.4 C1253.6,558 1266,570 1283.2,570 C1296,570 1305,565 1311,553',24,'M1230,495 H1340 V590 H1230 Z M1262.7,532.4 H1322.6 V546.5 H1262.7 Z']],land:1}
 ];
 // pace: start gap between pieces, and draw time = base + length × rate
 const STEP=.13, T0=.04, D_BASE=.16, D_RATE=.0012;
-// spring on landing: squash, then stretch up from the baseline, then settle
-const SPR={A:.13,k:9,w:34};
+// rise (from Reference 2): each piece starts below its resting place, comes up a little past it and falls back into position,
+// on one gravity arc that runs while its trim path draws. Units: below = start offset, over = how far it rises past rest.
+const RISE={below:30,over:7,extra:.08};
 
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
 const defs=document.getElementById('m2defs'),art=document.getElementById('m2art'),guides=document.getElementById('m2guides');
@@ -545,7 +548,11 @@ const defs=document.getElementById('m2defs'),art=document.getElementById('m2art'
 for(const g of G){
   el('path',{id:'p_'+g.id,d:ART[g.id]},defs);
   const m=el('mask',{id:'m_'+g.id,maskUnits:'userSpaceOnUse',x:500,y:400,width:900,height:300},defs);
-  g.paths=g.s.map(([d,w])=>{el('path',{d,class:'guide'},guides);return el('path',{d,fill:'none',stroke:'#fff','stroke-width':w,'stroke-linejoin':'miter','stroke-miterlimit':8,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},m)});
+  g.paths=g.s.map(([d,w,clip],j)=>{el('path',{d,class:'guide'},guides);
+    const pe=el('path',{d,fill:'none',stroke:'#fff','stroke-width':w,'stroke-linejoin':'miter','stroke-miterlimit':8,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},m);
+    // optional clip: the stroke only reveals its own part of the letter
+    if(clip){const cp=el('clipPath',{id:`c_${g.id}${j}`},defs);el('path',{d:clip,'clip-rule':'evenodd'},cp);pe.setAttribute('clip-path',`url(#c_${g.id}${j})`)}
+    return pe});
   g.lens=g.paths.map(p=>p.getTotalLength());
   // the mask sits on the fill inside the moving group, so it travels with the letter
   g.grp=el('g',{},art);
@@ -560,18 +567,18 @@ const DOT={cx:818.3,cy:484.35,r:11.55};
 const cl=x=>x<0?0:x>1?1:x;
 // eases: drop accelerates into the landing like gravity; the rest is a smooth in-out
 const easeIn=p=>p*p, easeIO=p=>p<.5?4*p**3:1-(-2*p+2)**3/2;
-const spring=tau=>tau<0?0:SPR.A*Math.exp(-tau*SPR.k)*Math.cos(tau*SPR.w);
+// y offset on the arc for progress q (0..1): starts +below, peaks -over, lands on 0
+const arcY=(q,below,over)=>{if(q>=1)return 0;if(q<=0)return below;const k=below+2*over,a=k+Math.sqrt(k*k-below*below),b=-a-below;return a*q*q+b*q+below};
 G.forEach((g,k)=>{
   g.s0=T0+k*STEP;g.L=g.lens.reduce((a,b)=>a+b,0);g.D=D_BASE+g.L*D_RATE;
   const landLen=g.lens.slice(0,g.land+1).reduce((a,b)=>a+b,0);
-  g.ease=g.still?easeIO:landLen>=g.L-.5?easeIn:easeIO;   // still: plain trim, no spring
-  let p=0;while(p<1&&g.ease(p)*g.L<landLen-.01)p+=.0005;   // time the stem reaches the baseline
-  g.tl=g.s0+p*g.D;
+  g.ease=g.still?easeIO:landLen>=g.L-.5?easeIn:easeIO;   // still: plain trim, no rise
+  g.RT=g.D+RISE.extra;   // the rise lands just after the trim finishes
   const bb=g.fill.getBBox();g.cx=bb.x+bb.width/2;g.base=g.id.startsWith('Mark')?575.1:576.2;
 });
-// dot: carried on the i's top, pushed off at the top of the i's stretch, one small bounce
-const DOT_OFF=I.tl+Math.PI/SPR.w, TA=.26, TB=.12;
-const DUR=Math.max(...G.map(g=>Math.max(g.s0+g.D,g.tl+.45)),DOT_OFF+TA+TB)+1.1;
+// dot: rises with the i on its own arc, a beat later and a little higher, so it lands just after the stem
+const DOT_T0=I.s0+.06, DOT_RT=I.RT+.1;
+const DUR=Math.max(...G.map(g=>g.s0+g.RT),DOT_T0+DOT_RT)+1.1;
 // pan: the lockup starts with the mark centred and glides into its final place as letters reveal.
 // target follows how far right the drawn letters reach; a critically damped follower (precomputed at 240 Hz, so scrubbing is exact) smooths it
 const MK_R=704.3, END_R=1321.6, MK_SHIFT=960-(598.4+704.3)/2;
@@ -579,7 +586,6 @@ const reach=t=>{let r=MK_R;for(const g of G){if(g.id.startsWith('Mark'))continue
 {let prev=MK_R;for(const g of G){if(g.id.startsWith('Mark'))continue;g.R0=prev;const bb=g.fill.getBBox();prev=bb.x+bb.width}}
 const HZ=240,PAN=[];{let x=MK_SHIFT,v=0;const w=15;for(let i=0;i<=Math.ceil(DUR*HZ);i++){const tgt=MK_SHIFT*(1-(reach(i/HZ)-MK_R)/(END_R-MK_R));const a=w*w*(tgt-x)-2*w*v;v+=a/HZ;x+=v/HZ;PAN.push(x)}}
 const pan=t=>PAN[Math.min(PAN.length-1,Math.max(0,Math.round(t*HZ)))];
-const iTop=t=>576.2-(576.2-504.5)*(1-spring(t-I.tl));
 function render(t){
   const px=pan(t);art.setAttribute('transform',`translate(${px} 0)`);guides.setAttribute('transform',`translate(${px} 0)`);
   for(const g of G){
@@ -589,24 +595,14 @@ function render(t){
     if(p>=1)g.fill.removeAttribute('mask');else g.fill.setAttribute('mask',`url(#m_${g.id})`);
     let rev=g.ease(p)*g.L;
     g.paths.forEach((pa,j)=>{const l=g.lens[j],v=cl(rev/l);pa.setAttribute('stroke-dashoffset',v>=1?0:1-v);rev-=l});
-    const sp=g.still?0:spring(t-g.tl);
-    g.grp.setAttribute('transform',`translate(${g.cx} ${g.base}) scale(${1+sp*.5} ${1-sp}) translate(${-g.cx} ${-g.base})`);
+    g.y=g.still?0:arcY((t-g.s0)/g.RT,RISE.below,RISE.over);
+    g.grp.setAttribute('transform',`translate(0 ${g.y})`);
   }
-  let y,sc=1,op=1;const rest=DOT.cy,ride=v=>v-DOT.r-.6;
-  if(t<I.s0){op=0;y=ride(504.5)}
-  else if(t<DOT_OFF){y=ride(iTop(t));sc=.3+.7*cl((t-I.s0)/I.D)}
-  else{const y0=ride(iTop(DOT_OFF)),tau=t-DOT_OFF;
-    if(tau<TA){const u=tau/TA;y=(1-u)*y0+u*rest-4*11*u*(1-u)}
-    else if(tau<TA+TB){const u=(tau-TA)/TB;y=rest-4*2*u*(1-u)}
-    else y=rest}
-  // dot sits outside the i's spring transform, so undo it: draw in page space
-  dot.setAttribute('opacity',op);
-  const sp=spring(t-I.tl),sy=1-sp,sx=1+sp*.5;
-  // inverse of the group's scale about (cx,base)
-  const ix=I.cx,ib=I.base;
-  dot.setAttribute('transform',`translate(${ix} ${ib}) scale(${1/sx} ${1/sy}) translate(${-ix} ${-ib}) translate(${DOT.cx} ${y}) scale(${sc}) translate(${-DOT.cx} ${-DOT.cy})`);
+  // the dot is drawn inside the i's group: cancel the i's offset and apply the dot's own arc
+  const dq=(t-DOT_T0)/DOT_RT, dy=arcY(dq,RISE.below,RISE.over+5);
+  dot.setAttribute('opacity',t<I.s0?0:cl((t-I.s0)/.08));
+  dot.setAttribute('transform',`translate(0 ${dy-I.y}) translate(${DOT.cx} ${DOT.cy}) scale(${.4+.6*cl(dq*1.6)}) translate(${-DOT.cx} ${-DOT.cy})`);
 }
-
 
   const svg=document.getElementById('logo2');
   // same lockup width as option 1 (704 units at 140/138.9 px per unit), shrinking on narrow screens the same way
